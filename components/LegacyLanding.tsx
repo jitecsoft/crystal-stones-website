@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ProductCardStrip } from "@/components/ProductCardStrip";
+import { TeamProductReferences } from "@/components/TeamProductReferences";
 import { CategoryMediaStrip } from "@/components/CategoryMediaStrip";
-import { categoryForFamily, getPublishedProductsByCategory } from "@/lib/products/db";
+import { categoryForFamily } from "@/lib/products/db";
 
 export type LandingConfig = {
   title: string;
@@ -45,7 +45,6 @@ const defaultRelated = [
 
 export async function LegacyLanding({ config }: { config: LandingConfig }) {
   const category = config.family ? categoryForFamily(config.family) : null;
-  const products = category ? await getPublishedProductsByCategory(category) : [];
   return (
     <main className="legacy-page">
       <section className="legacy-hero">
@@ -93,7 +92,7 @@ export async function LegacyLanding({ config }: { config: LandingConfig }) {
         </div>
       </section>
 
-      {products.length > 0 && <ProductCardStrip products={products} heading={`${config.title} products from the team.`} copy="Latest catalogue entries added by the Crystal Stones team. Product specification and availability are confirmed on enquiry." />}
+      {category && <TeamProductReferences category={category} heading={`${config.title} products from the team.`} copy="Published entries with team photography. Open a card for specifications and enquiry." />}
 
       {category && <CategoryMediaStrip category={category} heading={`${config.title}, photographed by the team.`} copy="Real photographs of this surface category published by Crystal Stones. Product specification and availability are confirmed on enquiry." />}
 

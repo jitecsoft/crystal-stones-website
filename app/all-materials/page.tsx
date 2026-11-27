@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { TeamProductReferences } from "@/components/TeamProductReferences";
 
 export const metadata: Metadata = {
   title: "All Materials",
@@ -97,5 +98,11 @@ export default function AllMaterialsPage() {
         </div>
       </div>
     </section>
+    <TeamProductReferences
+      categories={["marble", "granite", "quartzite", "onyx", "sandstone", "travertine-limestone", "porcelain", "quartz", "composite", "ceramic"]}
+      heading="Latest from the team."
+      copy="Every uploaded product across all material categories, shown with its published photograph. Open any card for the full page and enquiry."
+      limit={18}
+    />
   </main>;
 }
