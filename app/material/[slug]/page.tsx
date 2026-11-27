@@ -8,6 +8,7 @@ import {
   applicationImageForProduct,
   categoryFallbackImages,
   getPublishedProduct,
+  getProductCover,
   getProductCoverUrl,
   productCategory,
   productCategoryLabel,
@@ -46,10 +47,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
   const product = await getPublishedProduct(slug);
   if (!product) return { title: "Material not found" };
-  return productMetadata(product, await getProductCoverUrl(product.slug));
+  return productMetadata(product, await getProductCoverUrl(product.slug, product.name, product.category));
 }
 
-function ProductDetails({ product, cover }: { product: CatalogueProduct; cover: string }) {
+type CoverInfo = { url: string; alt: string; note: string; teamPhoto: boolean };
+
+function ProductDetails({ product, cover }: { product: CatalogueProduct; cover: CoverInfo }) {
   const category = productCategory(product.category);
   const categoryLabel = productCategoryLabel(product.category);
   const applicationImage = applicationImageForProduct(product);
@@ -67,7 +70,7 @@ function ProductDetails({ product, cover }: { product: CatalogueProduct; cover: 
   const enquiry = `/requirement-builder/?${new URLSearchParams({ material: categoryLabel, stone: product.name, ...(product.tags.length ? { notes: `Interested in: ${product.tags.join(", ")}` } : {}) }).toString()}`;
   return <main>
     <section className="material-detail">
-      <PublishedMediaGallery contentType="product" slug={product.slug} fallbackSrc={cover} fallbackAlt={`${categoryLabel} illustrative reference`} fallbackNote="Illustrative category reference · Published product photography appears here once the team attaches images" className="material-detail__gallery" />
+      <PublishedMediaGallery contentType="product" slug={product.slug} fallbackSrc={cover.url} fallbackAlt={cover.alt} fallbackNote={cover.note} className="material-detail__gallery" />
       <div>
         <div className="breadcrumb"><Link href="/">Home</Link> / {category && <Link href={category.listingHref}>{category.listingLabel}</Link>} / {product.name}</div>
         <div className="eyebrow">{product.subfamily ? subfamilyLabel(product.subfamily) : categoryLabel}{product.attributes_verified ? " · Attributes verified" : ""}</div>
@@ -116,6 +119,12 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
   const product = await getPublishedProduct(slug);
   if (!product) notFound();
   const category = productCategory(product.category);
-  const cover = (await getProductCoverUrl(product.slug)) ?? (category ? categoryFallbackImages[category.slug] : "/images/marble-sourcing.webp");
+  const categoryLabel = productCategoryLabel(product.category);
+  const cover: CoverInfo = await getProductCover(product) ?? {
+    url: category ? categoryFallbackImages[category.slug] : "/images/marble-sourcing.webp",
+    alt: `${categoryLabel} illustrative reference`,
+    note: "Illustrative category reference · Published product photography appears here once the team attaches images",
+    teamPhoto: false,
+  };
   return <ProductDetails product={product} cover={cover} />;
 }

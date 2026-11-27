@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig, hasSupabaseConfig } from "@/lib/supabase/config";
+import { getPublishedTeamPhotoForProduct } from "@/lib/media/published";
 import {
   categoryForFamily,
   categorySubfamilies,
@@ -243,8 +244,45 @@ export async function getAllPublishedProducts(): Promise<CatalogueProduct[]> {
   }
 }
 
-/** First published (detail-variant) image URL for a product, or null. */
-export async function getProductCoverUrl(slug: string): Promise<string | null> {
+/**
+ * Product cover image: a photo attached directly to the product wins; failing
+ * that, a team photo published at category level whose title matches the
+ * product name is used. Returns null when neither exists so callers can fall
+ * back to an illustrative category image.
+ */
+export async function getProductCover(product: { slug: string; name: string; category: string }): Promise<{ url: string; alt: string; note: string; teamPhoto: boolean } | null> {
+  if (!hasSupabaseConfig()) return null;
+  try {
+    const supabase = publicClient();
+    const { data } = await supabase
+      .from("published_media")
+      .select("public_path")
+      .eq("content_type", "product")
+      .eq("entity_slug", product.slug)
+      .eq("variant", "detail")
+      .order("position", { ascending: true })
+      .limit(1);
+    const row = data?.[0];
+    if (row?.public_path) return {
+      url: supabase.storage.from("crystal-stones-published").getPublicUrl(row.public_path).data.publicUrl,
+      alt: product.name,
+      note: "Published product photograph",
+      teamPhoto: false,
+    };
+  } catch { /* fall through to the team-photo match */ }
+  const team = await getPublishedTeamPhotoForProduct(product.name, product.category);
+  if (!team) return null;
+  return {
+    url: team.url,
+    alt: team.alt || product.name,
+    note: [team.caption, team.attribution].filter(Boolean).join(" · ") || "Photograph published by the Crystal Stones team",
+    teamPhoto: true,
+  };
+}
+
+/** First published image URL for a product, or null. */
+export async function getProductCoverUrl(slug: string, name?: string, category?: string): Promise<string | null> {
+  if (name && category) return (await getProductCover({ slug, name, category }))?.url ?? null;
   if (!hasSupabaseConfig()) return null;
   try {
     const supabase = publicClient();

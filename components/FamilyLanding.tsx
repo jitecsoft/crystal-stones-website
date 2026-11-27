@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
 import { MaterialCard } from "@/components/MaterialCard";
+import { ProductReferenceCard } from "@/components/ProductReferenceCard";
 import { ProductCardStrip } from "@/components/ProductCardStrip";
 import { CategoryMediaStrip } from "@/components/CategoryMediaStrip";
-import { categoryForFamily, getPublishedProductsByCategory } from "@/lib/products/db";
+import { categoryFallbackImages, categoryForFamily, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
 
 export type FamilyFact = { label: string; value: string };
 export type FamilyNote = { number: string; title: string; copy: string };
@@ -33,6 +34,18 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
   const items = materials.filter((material) => material.family === config.family);
   const category = categoryForFamily(config.family);
   const products = category ? await getPublishedProductsByCategory(category) : [];
+  const productCards = await Promise.all(products.map(async (product) => {
+    const cover = await getProductCover(product);
+    return {
+      name: product.name,
+      summary: product.summary,
+      meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
+      image: cover?.url ?? (category ? categoryFallbackImages[category] : "/images/marble-sourcing.webp"),
+      imageAlt: cover?.alt ?? `${product.name} illustrative reference`,
+      imageNote: cover?.note ?? "Illustrative category reference",
+      href: `/material/${product.slug}/`,
+    };
+  }));
   return (
     <main className="family-page">
       <section className="family-hero">
@@ -80,9 +93,10 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
             <div><p className="eyebrow">Reference directions</p><h2>{config.headline}</h2></div>
             <p>{config.sectionCopy}</p>
           </div>
-          {items.length > 0 ? (
+          {items.length > 0 || productCards.length > 0 ? (
             <div className="material-grid">
               {items.map((material) => <MaterialCard material={material} key={material.slug} />)}
+              {productCards.map((card, index) => <ProductReferenceCard key={index} {...card} />)}
             </div>
           ) : (
             <div className="catalogue-empty">

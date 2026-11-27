@@ -45,6 +45,43 @@ export async function getPublishedCategoryMedia(category: string, limit = 12): P
   }
 }
 
+/**
+ * A team photo published at category level whose title matches a catalogue
+ * product name becomes that product's cover automatically. This keeps a single
+ * published photo useful in both the category strip and the product page
+ * without requiring a second upload or a database migration.
+ */
+export async function getPublishedTeamPhotoForProduct(name: string, category: string): Promise<PublishedCategoryImage | null> {
+  if (!hasSupabaseConfig()) return null;
+  const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  try {
+    const { url, key } = getSupabaseConfig();
+    const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data } = await supabase
+      .from("published_media")
+      .select("id,title,alt_text,caption,attribution,public_path,width,height,position")
+      .eq("content_type", "family")
+      .eq("entity_slug", category)
+      .eq("variant", "detail")
+      .order("position", { ascending: true })
+      .limit(48);
+    const wanted = normalise(name);
+    const match = (data ?? []).find((item) => normalise(item.title) === wanted);
+    if (!match?.public_path) return null;
+    return {
+      id: match.id,
+      url: supabase.storage.from("crystal-stones-published").getPublicUrl(match.public_path).data.publicUrl,
+      alt: match.alt_text || match.title || "",
+      caption: match.caption || "",
+      attribution: match.attribution || "",
+      width: match.width,
+      height: match.height,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export type PublishedCategoryPhotos = {
   general: PublishedCategoryImage[];
   groups: { slug: string; label: string; images: PublishedCategoryImage[] }[];
