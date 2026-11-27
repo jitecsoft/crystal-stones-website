@@ -61,6 +61,22 @@ const applicationInteriorPool = {
     src: "/images/catalogue/imported-marble/marble-feature-hero.webp",
     alt: "Illustrative interior with a white bookmatched marble feature wall and stone counter"
   },
+  darkKitchen: {
+    src: "/images/catalogue/application-scenes/interior-dark-kitchen.webp",
+    alt: "Illustrative dark kitchen with a black veined stone splashback and worktops"
+  },
+  stoneFacade: {
+    src: "/images/catalogue/application-scenes/exterior-stone-facade.webp",
+    alt: "Illustrative building facade clad in pale stone panels"
+  },
+  graniteFacade: {
+    src: "/images/catalogue/application-scenes/exterior-granite-facade.webp",
+    alt: "Illustrative building facade clad in granite panels"
+  },
+  sandstoneFacade: {
+    src: "/images/catalogue/application-scenes/exterior-sandstone-facade.webp",
+    alt: "Illustrative sandstone arches and exterior stonework"
+  },
   mutedKitchen: {
     src: "/images/neolith-interior.webp",
     alt: "Illustrative kitchen interior with muted grey stone worktops and a stone island"
@@ -118,42 +134,34 @@ export function applicationImageForProduct(product: Pick<CatalogueProduct, "name
   const category = productCategory(product.category);
   const fallback = category ? categoryApplicationImages[category.slug] : null;
   const haystack = [product.name, product.subfamily, ...product.colours, ...product.patterns, ...product.applications].join(" ").toLowerCase();
-  if (/facade|exterior|outdoor/.test(haystack)) {
-    return product.category === "sandstone" ? applicationInteriorPool.sandstoneLandscape : applicationInteriorPool.facadeCladding;
+  const exteriorByCategory: Partial<Record<ProductCategorySlug, { src: string; alt: string }>> = {
+    sandstone: applicationInteriorPool.sandstoneFacade,
+    granite: applicationInteriorPool.graniteFacade,
+    marble: applicationInteriorPool.stoneFacade,
+    quartzite: applicationInteriorPool.stoneFacade,
+    "travertine-limestone": applicationInteriorPool.stoneFacade,
+    onyx: applicationInteriorPool.stoneFacade,
+  };
+  const nameCues = [product.name, product.subfamily].join(" ").toLowerCase();
+  // AI-filled products often list every possible application, including
+  // facades, so the application list alone must not force an exterior scene.
+  const explicitExterior = /facade|exterior|outdoor|cladding|landscape|paving/.test(nameCues);
+  const exteriorFirstCategory = product.category === "sandstone" || product.category === "travertine-limestone";
+  if (explicitExterior || (exteriorFirstCategory && !/interior|kitchen|bathroom|vanity/.test(nameCues))) {
+    return exteriorByCategory[product.category as ProductCategorySlug] ?? applicationInteriorPool.facadeCladding;
   }
   const wantsBathroom = /bathroom|vanity|wet area|shower/.test(haystack);
-  if (/emperador|marr[óo]n/.test(haystack)) {
-    // Emperador trade names are brown marbles even when the other word is
-    // "dark" or "light", so they are checked before the generic dark rule.
-    return applicationInteriorPool.brownMarbleBathroom;
-  }
-  if (/black|dark|charcoal|noir|graphite|nero/.test(haystack)) {
-    return applicationInteriorPool.mutedKitchen;
-  }
-  if (/green|verde|emerald|olive|forest|amazonia/.test(haystack)) {
-    return applicationInteriorPool.greenBathroom;
-  }
-  if (/blue|bleu|azzurro|celeste/.test(haystack)) {
-    return applicationInteriorPool.blueKitchen;
-  }
-  if (/amber|honey|miele|backlit|giallo|yellow/.test(haystack)) {
-    return applicationInteriorPool.backlitBar;
-  }
-  if (/\b(red|pink|rose|rosa|bordeaux|terracotta|viola|rosso|rojo|corten|rust)\b/.test(haystack)) {
-    return applicationInteriorPool.terracottaLiving;
-  }
-  if (/white|bianco|blanc|bright|light|pearl|perle/.test(haystack)) {
-    return wantsBathroom ? applicationInteriorPool.marbleBathroom : applicationInteriorPool.whiteFeature;
-  }
-  if (/grey|gray|silver|smoke/.test(haystack)) {
-    return applicationInteriorPool.mutedKitchen;
-  }
-  if (/brown|marrone|chocolate|walnut|noce|bronze/.test(haystack)) {
-    return applicationInteriorPool.brownMarbleBathroom;
-  }
-  if (/beige|gold|cream|ivory|taupe|sand|warm/.test(haystack)) {
-    return applicationInteriorPool.warmLiving;
-  }
+  if (product.category === "onyx" && !/white|bianco|raw block/.test(haystack)) return applicationInteriorPool.backlitBar;
+  if (/emperador|marr[óo]n/.test(haystack)) return applicationInteriorPool.brownMarbleBathroom;
+  if (/midnight|eclipse|obsidian|anthracite|black|dark|charcoal|noir|graphite|nero/.test(haystack)) return applicationInteriorPool.darkKitchen;
+  if (/green|verde|emerald|olive|forest|amazonia/.test(haystack)) return applicationInteriorPool.greenBathroom;
+  if (/blue|bleu|azzurro|celeste/.test(haystack)) return applicationInteriorPool.blueKitchen;
+  if (/amber|honey|miele|backlit|giallo|yellow/.test(haystack)) return applicationInteriorPool.backlitBar;
+  if (/\b(red|pink|rose|rosa|bordeaux|terracotta|viola|rosso|rojo|corten|rust|arancio|orange|coral)\b/.test(haystack)) return applicationInteriorPool.terracottaLiving;
+  if (/white|bianco|blanc|bright|light|pearl|perle/.test(haystack)) return wantsBathroom ? applicationInteriorPool.marbleBathroom : applicationInteriorPool.whiteFeature;
+  if (/grey|gray|silver|smoke/.test(haystack)) return applicationInteriorPool.mutedKitchen;
+  if (/brown|marrone|chocolate|walnut|noce|bronze/.test(haystack)) return applicationInteriorPool.brownMarbleBathroom;
+  if (/beige|gold|cream|ivory|taupe|sand|warm/.test(haystack)) return applicationInteriorPool.warmLiving;
   return fallback ?? applicationInteriorPool.mutedKitchen;
 }
 

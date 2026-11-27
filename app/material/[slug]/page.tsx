@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublishedMediaGallery } from "@/components/PublishedMediaGallery";
+import { rawBlockImageFor } from "@/lib/products/raw-blocks";
 import { materials } from "@/lib/materials";
 import {
   applicationImageForProduct,
   categoryFallbackImages,
+  categoryForFamily,
   getPublishedProduct,
   getProductCover,
   getProductCoverUrl,
@@ -56,6 +58,7 @@ function ProductDetails({ product, cover }: { product: CatalogueProduct; cover: 
   const category = productCategory(product.category);
   const categoryLabel = productCategoryLabel(product.category);
   const applicationImage = applicationImageForProduct(product);
+  const rawBlock = rawBlockImageFor(product.category);
   const origin = [product.origin_country, product.origin_region].filter(Boolean).join(" · ");
   const rows = [
     ["Category", categoryLabel],
@@ -91,6 +94,13 @@ function ProductDetails({ product, cover }: { product: CatalogueProduct; cover: 
         <figure><div className="application-showcase__media"><Image src={applicationImage.src} alt={applicationImage.alt} fill sizes="(max-width: 900px) 92vw, 1040px" /></div><figcaption>Illustrative interior · Shown to demonstrate the setting, not this specific product.</figcaption></figure>
       </div>
     </section>}
+    {rawBlock && <section className="application-showcase raw-block-showcase">
+      <div className="section-shell">
+        <div className="application-showcase__intro"><p className="eyebrow">From the quarry</p><h2>Raw block reference.</h2><p>Natural {categoryLabel.toLowerCase()} is extracted as a block before it is cut into slabs. Buyers sourcing directly from the quarry can review block character and ask for current block photographs, dimensions and quarry documents.</p></div>
+        <figure><div className="application-showcase__media"><Image src={rawBlock.src} alt={rawBlock.alt} fill sizes="(max-width: 900px) 92vw, 1040px" /></div><figcaption>{rawBlock.caption}</figcaption></figure>
+        <div className="raw-block-actions"><Link className="button button-dark" href={`/requirement-builder/?${new URLSearchParams({ material: categoryLabel, stone: product.name, notes: `Interested in raw blocks of ${product.name}. Please share current block photographs, dimensions and quarry documents.` }).toString()}`}>Ask about raw blocks <span aria-hidden="true">↗</span></Link></div>
+      </div>
+    </section>}
     {product.care_notes && <section className="material-detail-care">
       <div className="section-shell">
         <p className="eyebrow">Care &amp; specification</p>
@@ -105,6 +115,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const material = materials.find((m) => m.slug === slug);
   if (material) {
+    const materialRawBlock = rawBlockImageFor(categoryForFamily(material.family) ?? "");
     return <main><section className="material-detail">
       <PublishedMediaGallery contentType="material" slug={material.slug} fallbackSrc={material.image} fallbackAlt={`${material.name} illustrative material reference`} fallbackNote="Illustrative material image · Exact product photography is not yet connected" className="material-detail__gallery" />
       <div><div className="breadcrumb"><Link href="/">Home</Link> / <Link href="/all-materials/">Materials</Link> / {material.family}</div><div className="eyebrow">{material.family}</div><h1>{material.name}</h1><p className="muted">{material.summary}</p><div className="spec-list"><div className="spec-row"><span>Colour direction</span><b>{material.colour}</b></div><div className="spec-row"><span>Possible finishes</span><b>{material.finish.join(", ")}</b></div><div className="spec-row"><span>Applications</span><b>{material.applications.join(", ")}</b></div><div className="spec-row"><span>Availability</span><b>Confirm on enquiry</b></div></div><p className="note">Illustrative reference only. Exact stone identity, origin, slab dimensions, technical properties and current stock must be confirmed by Crystal Stones.</p><Link className="button button-dark" href={`/requirement-builder/?material=${encodeURIComponent(material.family)}&colour=${encodeURIComponent(material.colour)}&stone=${encodeURIComponent(material.name)}`}>Build a requirement for this material ↗</Link></div>
@@ -113,6 +124,13 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
       <div className="section-shell">
         <div className="application-showcase__intro"><p className="eyebrow">Seen in a space</p><h2>Applied in an interior.</h2><p>Beyond the slab, here is the kind of setting this material is used in — {material.applications.join(", ").toLowerCase()}.</p></div>
         <figure><div className="application-showcase__media"><Image src={material.applicationImage.src} alt={material.applicationImage.alt} fill sizes="(max-width: 900px) 92vw, 1040px" /></div><figcaption>Illustrative interior · Shown to demonstrate the setting, not this specific stone.</figcaption></figure>
+      </div>
+    </section>}
+    {materialRawBlock && <section className="application-showcase raw-block-showcase">
+      <div className="section-shell">
+        <div className="application-showcase__intro"><p className="eyebrow">From the quarry</p><h2>Raw block reference.</h2><p>Natural {material.family.toLowerCase()} is extracted as a block before it is cut into slabs. Buyers sourcing directly from the quarry can review block character and ask for current block photographs and dimensions.</p></div>
+        <figure><div className="application-showcase__media"><Image src={materialRawBlock.src} alt={materialRawBlock.alt} fill sizes="(max-width: 900px) 92vw, 1040px" /></div><figcaption>{materialRawBlock.caption}</figcaption></figure>
+        <div className="raw-block-actions"><Link className="button button-dark" href={`/requirement-builder/?${new URLSearchParams({ material: material.family, stone: material.name, notes: `Interested in raw blocks of ${material.name}. Please share current block photographs, dimensions and quarry documents.` }).toString()}`}>Ask about raw blocks <span aria-hidden="true">↗</span></Link></div>
       </div>
     </section>}</main>;
   }

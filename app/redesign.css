@@ -463,6 +463,8 @@ body.menu-open { overflow: hidden; }
 .application-showcase figure { margin: 0; }
 .application-showcase__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--sand); }
 .application-showcase figcaption { margin-top: 10px; color: var(--muted); font-size: 9.5px; letter-spacing: .04em; }
+.raw-block-showcase { background: #e9e4d8; }
+.raw-block-actions { margin-top: 22px; }
 .material-categories { border-top: 1px solid var(--line); padding-block: clamp(50px, 7vw, 84px); }
 .material-category-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--white); transition: border-color .2s var(--ease); }
 .material-category-card:hover { border-color: var(--forest); }
