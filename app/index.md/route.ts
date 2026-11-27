@@ -13,6 +13,7 @@ Crystal Stones has been working with natural stone since 1991. We help architect
 ## Material families
 
 - [Imported marble](${base}/marble/) — named varieties by origin: [Italy](${base}/marble/origin/italy/), Turkey, Spain, Greece, Portugal and other trade names.
+- [Indian marble](${base}/marble/indian/) — marble offered from India; quarry, stone family and lot confirmed on enquiry.
 - [Granite](${base}/granite/) — hard-wearing surfaces for countertops, flooring and exteriors.
 - [Onyx](${base}/onyx/) — decorative, translucent stone for expressive interiors.
 - [Sandstone](${base}/sandstone/) and [travertine](${base}/travertine/) — layered, warm stones for floors, walls and facades.

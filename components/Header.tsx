@@ -9,6 +9,7 @@ import { architecturalBrands } from "@/lib/architectural-brands";
 const primaryLinks = [
   { href: "/architectural-surfaces/brands/techlam/", label: "Techlam" },
   { href: "/marble/", label: "Imported marble" },
+  { href: "/marble/indian/", label: "Indian marble" },
   { href: "/all-materials/", label: "All materials" },
 ];
 

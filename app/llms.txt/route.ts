@@ -19,6 +19,7 @@ Crystal Stones is a natural stone and architectural surface supplier, establishe
 ## What this site covers
 
 - Imported natural marble by origin (Italy, Turkey, Spain, Greece, Portugal and other trade names) and by named variety.
+- Indian marble as its own category under Marble, with published team entries and quarry-lot confirmation on enquiry.
 - Natural stone families: granite, onyx, sandstone, travertine and limestone, plus quartzite.
 - Architectural and engineered surfaces: Techlam, Dekton, Laminam, Stonelam and other brands and collections.
 - Applications: kitchen countertops, flooring, wall cladding, vanities and facades.
@@ -33,6 +34,7 @@ Catalogue imagery on this site is illustrative unless explicitly described as a 
 - Home: ${base}/
 - All materials: ${base}/all-materials/
 - Imported marble: ${base}/marble/
+- Indian marble: ${base}/marble/indian/
 - Italian marble: ${base}/marble/origin/italy/
 - Granite: ${base}/granite/
 - Onyx: ${base}/onyx/

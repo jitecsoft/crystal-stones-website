@@ -6,7 +6,7 @@ import { getAllPublishedProducts } from "@/lib/products/db";
 import { siteUrl } from "@/lib/site";
 
 const staticRoutes = [
-  "", "/all-materials/", "/granite/", "/marble/", "/neolith/", "/onyx/", "/travertine/", "/sandstone/",
+  "", "/all-materials/", "/marble/", "/marble/indian/", "/granite/", "/neolith/", "/onyx/", "/travertine/", "/sandstone/",
   "/all-materials/quartz/", "/all-materials/ceramic/", "/shop/porcelain/", "/shop/composite/",
   "/shop/sintered-stone/", "/all-materials/quartz/caesarstone/", "/about/", "/contact-us/",
   "/faq/", "/how-it-works/", "/projects/", "/blog/", "/requirement-builder/"

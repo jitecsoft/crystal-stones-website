@@ -41,6 +41,7 @@ export type { ProductCategorySlug };
 /** Category → illustrative interior used on detail pages until photos are published. */
 export const categoryApplicationImages: Record<ProductCategorySlug, { src: string; alt: string }> = {
   marble: { src: "/images/catalogue/imported-marble/marble-feature-hero.webp", alt: "Illustrative interior with a bookmatched marble feature wall and stone counter" },
+  "indian-marble": { src: "/images/catalogue/imported-marble/marble-feature-hero.webp", alt: "Illustrative interior with a bookmatched marble feature wall and stone counter" },
   granite: { src: "/images/neolith-interior.webp", alt: "Illustrative kitchen interior with a grey stone island and worktops" },
   quartzite: { src: "/images/catalogue/interiors/interior-blue-kitchen.webp", alt: "Illustrative kitchen with dramatic stone worktops and a marble backsplash" },
   onyx: { src: "/images/catalogue/interiors/interior-backlit-bar.webp", alt: "Illustrative bar counter with a backlit onyx feature wall" },
@@ -167,6 +168,7 @@ export function applicationImageForProduct(product: Pick<CatalogueProduct, "name
 
 /** Category → illustrative slab/texture used as the gallery fallback before photos are published. */export const categoryFallbackImages: Record<ProductCategorySlug, string> = {
   marble: "/images/catalogue/imported-marble/marble-family-collection.webp",
+  "indian-marble": "/images/catalogue/imported-marble/marble-family-collection.webp",
   granite: "/images/catalogue/natural-stone-families/granite-family-collection.webp",
   quartzite: "/images/catalogue/materials/pexels-quartzite.webp",
   onyx: "/images/catalogue/natural-stone-families/onyx-amber.webp",

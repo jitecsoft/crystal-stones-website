@@ -5,6 +5,7 @@
 
 export const productCategories = [
   { slug: "marble", label: "Marble", listingLabel: "Imported natural marble", listingHref: "/marble/" },
+  { slug: "indian-marble", label: "Indian marble", listingLabel: "Indian marble", listingHref: "/marble/indian/" },
   { slug: "granite", label: "Granite", listingLabel: "Granite", listingHref: "/granite/" },
   { slug: "quartzite", label: "Quartzite", listingLabel: "Quartzite", listingHref: "/all-materials/" },
   { slug: "onyx", label: "Onyx", listingLabel: "Onyx", listingHref: "/onyx/" },
@@ -36,6 +37,7 @@ export function productCategoryHref(categorySlug: string) {
 /** Family strings used by FamilyLanding configs → product category slugs. */
 const familyToCategory: Record<string, ProductCategorySlug> = {
   "Marble": "marble",
+  "Indian marble": "indian-marble",
   "Granite": "granite",
   "Quartzite": "quartzite",
   "Onyx": "onyx",
@@ -64,6 +66,13 @@ export const categorySubfamilies: Record<ProductCategorySlug, { slug: string; la
     { slug: "marble-black", label: "Black marble" },
     { slug: "marble-brown", label: "Brown marble" },
     { slug: "marble-coloured", label: "Coloured marble" }
+  ],
+  "indian-marble": [
+    { slug: "indian-marble-white", label: "White Indian marble" },
+    { slug: "indian-marble-beige", label: "Beige Indian marble" },
+    { slug: "indian-marble-grey", label: "Grey Indian marble" },
+    { slug: "indian-marble-black", label: "Black Indian marble" },
+    { slug: "indian-marble-coloured", label: "Coloured Indian marble" }
   ],
   granite: [
     { slug: "granite-black", label: "Black granite" },

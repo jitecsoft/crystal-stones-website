@@ -66,10 +66,11 @@ const structuredData = {
       name: "Natural stone and architectural surface families",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Imported marble", url: `${base}/marble/` },
-        { "@type": "ListItem", position: 2, name: "Granite", url: `${base}/granite/` },
-        { "@type": "ListItem", position: 3, name: "Onyx", url: `${base}/onyx/` },
-        { "@type": "ListItem", position: 4, name: "Travertine", url: `${base}/travertine/` },
-        { "@type": "ListItem", position: 5, name: "Architectural surfaces", url: `${base}/shop/sintered-stone/` },
+        { "@type": "ListItem", position: 2, name: "Indian marble", url: `${base}/marble/indian/` },
+        { "@type": "ListItem", position: 3, name: "Granite", url: `${base}/granite/` },
+        { "@type": "ListItem", position: 4, name: "Onyx", url: `${base}/onyx/` },
+        { "@type": "ListItem", position: 5, name: "Travertine", url: `${base}/travertine/` },
+        { "@type": "ListItem", position: 6, name: "Architectural surfaces", url: `${base}/shop/sintered-stone/` },
       ],
     },
     {

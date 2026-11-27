@@ -18,6 +18,13 @@ const stoneCategories = [
     blurb: "Imported natural marble by origin and variety."
   },
   {
+    name: "Indian marble",
+    href: "/marble/indian/",
+    image: "/images/catalogue/imported-marble/marble-family-collection.webp",
+    alt: "Illustrative arrangement of marble samples in several tones",
+    blurb: "Marble offered from India, confirmed quarry and lot on enquiry."
+  },
+  {
     name: "Granite",
     href: "/granite/",
     image: "/images/catalogue/natural-stone-families/granite-family-collection.webp",
@@ -99,7 +106,7 @@ export default function AllMaterialsPage() {
       </div>
     </section>
     <TeamProductReferences
-      categories={["marble", "granite", "quartzite", "onyx", "sandstone", "travertine-limestone", "porcelain", "quartz", "composite", "ceramic"]}
+      categories={["marble", "indian-marble", "granite", "quartzite", "onyx", "sandstone", "travertine-limestone", "porcelain", "quartz", "composite", "ceramic"]}
       heading="Latest from the team."
       copy="Every uploaded product across all material categories, shown with its published photograph. Open any card for the full page and enquiry."
       limit={18}

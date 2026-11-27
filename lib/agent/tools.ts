@@ -30,7 +30,7 @@ export const agentTools = [
 
 export function materialHref(family?: string, origin?: string) {
   const families: Record<string, string> = {
-    marble: "/marble/", granite: "/granite/", onyx: "/onyx/", sandstone: "/sandstone/",
+    marble: "/marble/", "indian marble": "/marble/indian/", "indian-marble": "/marble/indian/", granite: "/granite/", onyx: "/onyx/", sandstone: "/sandstone/",
     travertine: "/travertine/", porcelain: "/shop/porcelain/", quartz: "/all-materials/quartz/",
     composite: "/shop/composite/", ceramic: "/all-materials/ceramic/", sintered: "/shop/sintered-stone/",
   };

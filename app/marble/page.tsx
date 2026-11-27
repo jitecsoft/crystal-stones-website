@@ -54,6 +54,7 @@ export default async function MarblePage({ searchParams }: { searchParams: Promi
         <span>Browse by origin</span>
         {marbleOrigins.map((origin) => <Link href={`/marble/origin/${origin.slug}/`} key={origin.slug}>{origin.name}<span aria-hidden="true">↗</span></Link>)}
         <Link href="#varieties">Browse all varieties <span aria-hidden="true">↓</span></Link>
+        <Link href="/marble/indian/">Indian marble <span aria-hidden="true">↗</span></Link>
       </div>
     </nav>
 
