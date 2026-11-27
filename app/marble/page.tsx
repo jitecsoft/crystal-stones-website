@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ImportedMarbleCatalogue } from "@/components/ImportedMarbleCatalogue";
 import { JsonLd } from "@/components/JsonLd";
 import { TeamProductReferences } from "@/components/TeamProductReferences";
-import { CategoryMediaStrip } from "@/components/CategoryMediaStrip";
 import { importedMarbleVarieties, marbleOrigins } from "@/lib/imported-marble";
 import { siteUrl } from "@/lib/site";
 
@@ -73,8 +72,6 @@ export default async function MarblePage({ searchParams }: { searchParams: Promi
     </section>
 
     <TeamProductReferences category="marble" heading="Marble products from the team." copy="Published marble entries with team photography. Open a card for specifications and a project enquiry." />
-
-    <CategoryMediaStrip category="marble" heading="Marble, photographed by the team." copy="Real photographs of marble published by Crystal Stones. Exact identity, finish and availability are confirmed per lot on enquiry." />
 
     <section className="marble-results-section" id="varieties" aria-labelledby="varieties-title">
       <div className="section-shell">
