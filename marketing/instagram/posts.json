@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "01-marble-library",
+    "theme": "LIBRARY",
+    "source": "/images/catalogue/imported-marble/marble-family-collection.webp",
+    "altText": "Illustrative arrangement of marble samples in white, beige, brown, pink and black tones",
+    "caption": "A considered starting point: explore marble by origin, colour and named variety. Every reference here is visual direction — quarry, lot and availability are confirmed on enquiry. Start at crystalstones.co.in/marble/ #CrystalStones #Marble #NaturalStone #InteriorMaterials #StoneSelection",
+    "destination": "/marble/"
+  },
+  {
+    "slug": "02-statuario",
+    "theme": "VEINING",
+    "source": "/images/catalogue/imported-marble/commons-statuario-marble.webp",
+    "altText": "Statuario Venato slab from the Carrara district with a white ground and bold grey veining",
+    "caption": "Statuario Venato — a Carrara-area white marble known for decisive grey movement. This is a reference photograph of the named stone, not the offered lot. Ask for current slab photographs before selecting a bookmatch. crystalstones.co.in/marble/variety/statuario/ #Statuario #Carrara #MarbleVeining #CrystalStones",
+    "destination": "/marble/variety/statuario/"
+  },
+  {
+    "slug": "03-calacatta-gold",
+    "theme": "DETAIL",
+    "source": "/images/catalogue/imported-marble/pexels-calacatta-gold-marble.webp",
+    "altText": "Interior surface in warm gold-veined marble",
+    "caption": "Warm gold veining on a light ground — the direction buyers often mean by Calacatta Gold. The exact stone, origin and slab are confirmed per project. crystalstones.co.in/marble/variety/calacatta-gold/ #CalacattaGold #Marble #WarmInteriors #CrystalStones",
+    "destination": "/marble/variety/calacatta-gold/"
+  },
+  {
+    "slug": "04-dark-kitchen",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/application-scenes/interior-dark-kitchen.webp",
+    "altText": "Dark kitchen with a black veined stone splashback and worktops",
+    "caption": "A dark stone direction in a working kitchen — the kind of setting a black granite or dark marble is often chosen for. Illustrative interior; confirm the actual stone and finish before specification. #DarkKitchen #BlackGranite #StoneWorktop #CrystalStones",
+    "destination": "/granite/"
+  },
+  {
+    "slug": "05-carrara-quarry",
+    "theme": "ORIGIN",
+    "source": "/images/catalogue/imported-marble/pexels-carrara-marble.webp",
+    "altText": "Quarry face in the Carrara marble district",
+    "caption": "Carrara is a marble district, not one uniform slab. This is the quarry face in the source region — a reminder to confirm which basin, which block and which lot your stone comes from. crystalstones.co.in/marble/origin/italy/ #Carrara #Quarry #MarbleOrigin #CrystalStones",
+    "destination": "/marble/origin/italy/"
+  },
+  {
+    "slug": "06-arabescato",
+    "theme": "VEINING",
+    "source": "/images/catalogue/imported-marble/pexels-arabescato-marble.webp",
+    "altText": "White marble surface with grey arabesque veining",
+    "caption": "Arabescato: white ground, networked grey veining, and a name that spans more than one quarry basin. Confirm the source and the slab pattern together. crystalstones.co.in/marble/variety/arabescato/ #Arabescato #WhiteMarble #StonePattern #CrystalStones",
+    "destination": "/marble/variety/arabescato/"
+  },
+  {
+    "slug": "07-onyx-amber",
+    "theme": "COLOUR",
+    "source": "/images/catalogue/natural-stone-families/onyx-amber.webp",
+    "altText": "Illustrative warm amber onyx surface with translucent banding",
+    "caption": "Amber onyx is chosen for translucency and banding. Backlighting, slab thickness and the exact block all change the result — review them before committing to a feature. crystalstones.co.in/onyx/ #Onyx #BacklitStone #Amber #CrystalStones",
+    "destination": "/onyx/"
+  },
+  {
+    "slug": "08-granite-family",
+    "theme": "LIBRARY",
+    "source": "/images/catalogue/natural-stone-families/granite-family-collection.webp",
+    "altText": "Illustrative arrangement of granite samples in silver, charcoal, black, beige and green",
+    "caption": "Granite is a family, not a single look. Silver, charcoal, black, beige and green directions all behave differently once finished. Start with the application, then confirm grade and lot. crystalstones.co.in/granite/ #Granite #NaturalStone #MaterialLibrary #CrystalStones",
+    "destination": "/granite/"
+  },
+  {
+    "slug": "09-lasa-white",
+    "theme": "COLOUR",
+    "source": "/images/catalogue/imported-marble/pexels-lasa-white-marble.webp",
+    "altText": "Pale ivory-white stone surface with soft movement",
+    "caption": "Lasa marble comes in pure white and banded varieties from the Laas valley. Which Lasa variety is on offer changes the character — ask for the exact slab. crystalstones.co.in/marble/variety/lasa-white/ #LasaMarble #WhiteStone #AlpineMarble #CrystalStones",
+    "destination": "/marble/variety/lasa-white/"
+  },
+  {
+    "slug": "10-stone-facade",
+    "theme": "EXTERIOR",
+    "source": "/images/catalogue/application-scenes/exterior-stone-facade.webp",
+    "altText": "Building facade clad in pale stone panels",
+    "caption": "Exterior cladding is a different brief from an interior worktop: exposure, fixing method, thickness and finish all matter. We shortlist for the application, then confirm the stone. crystalstones.co.in/all-materials/ #StoneFacade #ExteriorCladding #Architecture #CrystalStones",
+    "destination": "/all-materials/"
+  },
+  {
+    "slug": "11-botticino",
+    "theme": "COLOUR",
+    "source": "/images/catalogue/imported-marble/pexels-botticino-marble.webp",
+    "altText": "Warm beige layered stone surface",
+    "caption": "Botticino is sold in the marble trade, but the local geological source describes the formation as limestone. We keep that distinction visible — the material is still chosen for warm, quiet interiors. crystalstones.co.in/marble/variety/botticino/ #Botticino #BeigeStone #Limestone #CrystalStones",
+    "destination": "/marble/variety/botticino/"
+  },
+  {
+    "slug": "12-portoro",
+    "theme": "DETAIL",
+    "source": "/images/catalogue/imported-marble/commons-portoro-marble.webp",
+    "altText": "Reference photograph of Portoro marble, black ground with dramatic gold veining",
+    "caption": "Black and gold: Portoro is retained as a trade-name search entry until quarry, country and stone family are confirmed for the offered lot. The photograph shows the named stone, not current stock. #Portoro #BlackAndGold #StatementStone #CrystalStones",
+    "destination": "/marble/origin/other/"
+  },
+  {
+    "slug": "13-green-bathroom",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/interiors/interior-green-bathroom.webp",
+    "altText": "Bathroom with a green-tiled feature wall and stone basin",
+    "caption": "A green direction in a bathroom setting — illustrative of how a green stone or green-toned stonework can read in a space. Confirm finish and wet-area suitability for the actual material. #GreenBathroom #StoneDesign #InteriorInspiration #CrystalStones",
+    "destination": "/all-materials/"
+  },
+  {
+    "slug": "14-perlato-sicilia",
+    "theme": "DETAIL",
+    "source": "/images/catalogue/imported-marble/pexels-perlato-sicilia-marble.webp",
+    "altText": "Warm beige marble surface with fine veining",
+    "caption": "Perlato Sicilia: an ivory-beige marble associated with pearly fossil traces from the Custonaci area. Ask for slab images to see how strongly those features read at project scale. crystalstones.co.in/marble/variety/perlato-sicilia/ #PerlatoSicilia #SicilianMarble #FossilStone #CrystalStones",
+    "destination": "/marble/variety/perlato-sicilia/"
+  },
+  {
+    "slug": "15-sandstone-exterior",
+    "theme": "EXTERIOR",
+    "source": "/images/catalogue/application-scenes/exterior-sandstone-facade.webp",
+    "altText": "Sandstone arches and exterior stonework",
+    "caption": "Sandstone reads differently outdoors — layered, warm and textural. Facade exposure and finish are confirmed before selection, not assumed from a colour image. crystalstones.co.in/sandstone/ #Sandstone #Facade #ExteriorStone #CrystalStones",
+    "destination": "/sandstone/"
+  },
+  {
+    "slug": "16-rosso-levanto",
+    "theme": "COLOUR",
+    "source": "/images/catalogue/imported-marble/commons-rosso-levanto-marble.webp",
+    "altText": "Reference photograph of Rosso Levanto marble with deep red ground and white branching veins",
+    "caption": "Rosso Levanto — red ground, white branching veins, and a Ligurian source recorded in supplier references. Vein continuity matters when planning a feature surface. crystalstones.co.in/marble/variety/rosso-levanto/ #RossoLevanto #RedMarble #FeatureWall #CrystalStones",
+    "destination": "/marble/variety/rosso-levanto/"
+  },
+  {
+    "slug": "17-travertine",
+    "theme": "LIBRARY",
+    "source": "/images/catalogue/natural-stone-families/travertine.webp",
+    "altText": "Illustrative close-up of a warm beige travertine surface",
+    "caption": "Travertine is chosen for warm, layered texture — but filled, unfilled, honed and brushed versions behave differently. Confirm the finish against the actual use. crystalstones.co.in/travertine/ #Travertine #WarmInteriors #StoneFinish #CrystalStones",
+    "destination": "/travertine/"
+  },
+  {
+    "slug": "18-blue-kitchen",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/interiors/interior-blue-kitchen.webp",
+    "altText": "Kitchen with blue cabinetry and a dramatic grey marble backsplash",
+    "caption": "A blue cabinetry direction with a dramatic stone backsplash — illustrative of how colour and movement work together. The named stone still needs slab confirmation. #BlueKitchen #MarbleBacksplash #KitchenDesign #CrystalStones",
+    "destination": "/requirement-builder/"
+  },
+  {
+    "slug": "19-giallo-siena",
+    "theme": "COLOUR",
+    "source": "/images/catalogue/imported-marble/commons-giallo-siena-marble.webp",
+    "altText": "Reference photograph of a Giallo di Siena marble slab with golden-yellow ground",
+    "caption": "Giallo Siena — golden yellow with soft movement. Origin, geological family and exact colour range stay pending until the offered lot is documented. This is a reference photograph of the named stone. #GialloSiena #YellowMarble #StoneReference #CrystalStones",
+    "destination": "/marble/origin/other/"
+  },
+  {
+    "slug": "20-bardiglio",
+    "theme": "VEINING",
+    "source": "/images/catalogue/imported-marble/commons-bardiglio-marble.webp",
+    "altText": "Reference photograph of Bardiglio marble with blue-grey ground and darker veining",
+    "caption": "Bardiglio: blue-grey Apuan marble with lighter or darker veins. Quarry campaigns produce different variants, so compare actual slabs rather than the family name. crystalstones.co.in/marble/variety/bardiglio/ #Bardiglio #BlueGrey #ApuanMarble #CrystalStones",
+    "destination": "/marble/variety/bardiglio/"
+  },
+  {
+    "slug": "21-backlit-bar",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/interiors/interior-backlit-bar.webp",
+    "altText": "Bar counter with a backlit onyx and marble feature wall",
+    "caption": "Backlit stone turns a bar into a light feature. Onyx, translucency and slab thickness must be reviewed together — this interior is illustrative, not a claim about a supplied block. #BacklitOnyx #BarDesign #StoneLighting #CrystalStones",
+    "destination": "/onyx/"
+  },
+  {
+    "slug": "22-grigio-orobico",
+    "theme": "VEINING",
+    "source": "/images/catalogue/imported-marble/pexels-grigio-orobico-marble.webp",
+    "altText": "Polished grey marble slab with white and golden veining",
+    "caption": "Grigio Orobico: grey with layered pink, brown and occasional gold movement. The balance shifts slab to slab, which is why we ask for current photographs before a feature is cut. crystalstones.co.in/marble/variety/grigio-orobico/ #Orobico #GreyMarble #MulticolourStone #CrystalStones",
+    "destination": "/marble/variety/grigio-orobico/"
+  },
+  {
+    "slug": "23-granite-facade",
+    "theme": "EXTERIOR",
+    "source": "/images/catalogue/application-scenes/exterior-granite-facade.webp",
+    "altText": "Building facade clad in granite panels",
+    "caption": "Granite on a facade: panel size, finish and fixing detail matter as much as colour. We confirm grade and exposure before a shortlist leaves the studio. crystalstones.co.in/granite/ #GraniteFacade #ExteriorArchitecture #StoneCladding #CrystalStones",
+    "destination": "/granite/"
+  },
+  {
+    "slug": "24-brown-bathroom",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/interiors/interior-brown-marble-bathroom.webp",
+    "altText": "Bathroom with a dark brown marble vanity and backlit detail",
+    "caption": "Brown stone in a bathroom — Emperador-style directions are brown marbles even when the second word is dark or light. Always confirm which material is actually being offered. #BrownMarble #BathroomDesign #Emperador #CrystalStones",
+    "destination": "/marble/origin/other/"
+  },
+  {
+    "slug": "25-terracotta-living",
+    "theme": "IN SITU",
+    "source": "/images/catalogue/interiors/interior-terracotta-living.webp",
+    "altText": "Warm terracotta-toned interior with a stone counter",
+    "caption": "Warm, rose and terracotta directions are increasingly requested for stone feature walls. Treat the image as colour direction, then confirm the exact slab and its technical suitability. #Terracotta #WarmInteriors #StoneFeature #CrystalStones",
+    "destination": "/requirement-builder/"
+  },
+  {
+    "slug": "26-indian-marble",
+    "theme": "LIBRARY",
+    "source": "/images/catalogue/imported-marble/marble-family-collection.webp",
+    "altText": "Illustrative arrangement of marble samples in several tones",
+    "caption": "A dedicated space for marble offered from India is now live. Published entries appear with their photographs; quarry, stone family and lot are confirmed on enquiry. crystalstones.co.in/marble/indian/ #IndianMarble #Marble #StoneSourcing #CrystalStones",
+    "destination": "/marble/indian/"
+  },
+  {
+    "slug": "27-italy-origin",
+    "theme": "ORIGIN",
+    "source": "/images/catalogue/imported-marble/commons-statuario-marble.webp",
+    "altText": "Statuario Venato slab from the Carrara district",
+    "caption": "Italian marble by variety: thirteen named stones, each with a reference image and a researched description. Country groupings are guides, not certificates — the lot is confirmed separately. crystalstones.co.in/marble/origin/italy/ #ItalianMarble #Carrara #MarbleCatalogue #CrystalStones",
+    "destination": "/marble/origin/italy/"
+  },
+  {
+    "slug": "28-requirement-builder",
+    "theme": "PROCESS",
+    "source": "/images/home-hero.webp",
+    "altText": "Illustrative warm-toned residence with a marble island and full-height stone wall",
+    "caption": "A good brief gets a better answer. Share application, approximate area, finish and timing in one pass — the team then confirms material options against the real requirement. crystalstones.co.in/requirement-builder/ #StoneSelection #ProjectBrief #Architecture #CrystalStones",
+    "destination": "/requirement-builder/"
+  },
+  {
+    "slug": "29-exterior-sandstone",
+    "theme": "EXTERIOR",
+    "source": "/images/catalogue/natural-stone-families/sandstone-outdoor.webp",
+    "altText": "Sandstone in an exterior, landscape context",
+    "caption": "For exterior work we start with exposure and finish, not just a colour swatch. Sandstone is a good example: layered, warm, and highly dependent on the chosen cut. crystalstones.co.in/sandstone/ #Sandstone #LandscapeDesign #ExteriorStone #CrystalStones",
+    "destination": "/sandstone/"
+  },
+  {
+    "slug": "30-how-it-works",
+    "theme": "PROCESS",
+    "source": "/images/catalogue/architectural-surfaces/techlam/techlam-showroom.webp",
+    "altText": "Showroom of large-format Techlam sintered stone surfaces",
+    "caption": "From reference to requirement: share the space, explore directions, confirm the details, request a quotation. The same process works for natural stone and architectural surfaces. crystalstones.co.in/how-it-works/ #Techlam #SinteredStone #MaterialProcess #CrystalStones",
+    "destination": "/how-it-works/"
+  }
+]
