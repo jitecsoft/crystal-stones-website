@@ -18,7 +18,8 @@ export function placementHref(contentType: string, entitySlug: string): string |
     case "family": return productCategoryHref(entitySlug);
     case "subfamily": return productSubfamilyHref(entitySlug);
     case "material":
-    case "product": return `/material/${entitySlug}/`;
+    case "product":
+    case "application": return `/material/${entitySlug}/`;
     case "marble_variety": return `/marble/variety/${entitySlug}/`;
     case "brand": return `/architectural-surfaces/brands/${entitySlug}/`;
     default: return null;

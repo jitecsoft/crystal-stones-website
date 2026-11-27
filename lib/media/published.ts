@@ -82,6 +82,37 @@ export async function getPublishedTeamPhotoForProduct(name: string, category: st
   }
 }
 
+export type PublishedRawBlock = { id: string; url: string; alt: string; caption: string; attribution: string };
+
+/** Published raw-block photograph for a product, uploaded from the admin. */
+export async function getPublishedRawBlock(slug: string): Promise<PublishedRawBlock | null> {
+  if (!hasSupabaseConfig()) return null;
+  try {
+    const { url, key } = getSupabaseConfig();
+    const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data } = await supabase
+      .from("published_media")
+      .select("id,alt_text,caption,attribution,public_path")
+      .eq("content_type", "application")
+      .eq("entity_slug", slug)
+      .eq("placement", "raw_block")
+      .eq("variant", "detail")
+      .order("position", { ascending: true })
+      .limit(1);
+    const row = data?.[0];
+    if (!row?.public_path) return null;
+    return {
+      id: row.id,
+      url: supabase.storage.from("crystal-stones-published").getPublicUrl(row.public_path).data.publicUrl,
+      alt: row.alt_text || "Raw quarry block",
+      caption: row.caption || "",
+      attribution: row.attribution || "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export type PublishedCategoryPhotos = {
   general: PublishedCategoryImage[];
   groups: { slug: string; label: string; images: PublishedCategoryImage[] }[];

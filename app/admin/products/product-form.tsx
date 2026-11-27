@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { productCategories, slugify, subfamiliesForCategory } from "@/lib/products/db";
 import { AiFill } from "@/components/AiFill";
-import { ProductPhotoStager, ProductPhotoUploader, uploadProductPhoto } from "./product-photos";
+import { ProductPhotoStager, ProductPhotoUploader, RawBlockPhotoUploader, uploadProductPhoto } from "./product-photos";
+import { isNaturalStoneCategory } from "@/lib/products/raw-blocks";
 import type { AiFields } from "@/lib/ai/ai-fill";
 
 export type ProductValues = {
@@ -32,7 +33,7 @@ export type ProductRecord = ProductValues & { id: string; status: string; publis
 const toList = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 24);
 const fromList = (value: string[]) => value.join(", ");
 
-export function ProductForm({ product, galleryCount, coverUrl }: { product?: ProductRecord; galleryCount?: number; coverUrl?: string | null }) {
+export function ProductForm({ product, galleryCount, coverUrl, rawBlockUrl }: { product?: ProductRecord; galleryCount?: number; coverUrl?: string | null; rawBlockUrl?: string | null }) {
   const router = useRouter();
   const editing = Boolean(product);
   const [values, setValues] = useState<ProductValues>(product ?? {
@@ -118,6 +119,7 @@ export function ProductForm({ product, galleryCount, coverUrl }: { product?: Pro
     {product
       ? <ProductPhotoUploader slug={product.slug} name={product.name} coverUrl={coverUrl} galleryCount={galleryCount ?? 0} />
       : <ProductPhotoStager files={staged} onChange={setStaged} />}
+    {editing && isNaturalStoneCategory(product!.category) && <RawBlockPhotoUploader slug={product!.slug} name={product!.name} currentUrl={rawBlockUrl} />}
     <label>Name<input value={values.name} onChange={(event) => setName(event.target.value)} maxLength={180} required /></label>
     <label>URL slug<small>/{values.slug || "your-product"}/ · {slugLocked ? "locked" : "auto-set from the name"}</small>
       <input value={values.slug} onChange={(event) => { setSlugLocked(true); set("slug", slugify(event.target.value)); }} maxLength={120} required /></label>

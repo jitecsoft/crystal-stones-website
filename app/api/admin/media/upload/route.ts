@@ -3,7 +3,7 @@ import sharp, { type Metadata } from "sharp";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getMediaMember } from "@/lib/media/auth";
-import { validateMediaUpload } from "@/lib/media/domain";
+import { validateMediaUpload, canReviewMedia } from "@/lib/media/domain";
 import { createResponsiveWebpVariants, refineStoneImage } from "@/lib/media/image-processing";
 import { isValidMediaAssociation } from "@/lib/media/catalogue";
 
@@ -32,7 +32,10 @@ export async function POST(request: NextRequest) {
   if (!actualType || actualType !== file.type) return NextResponse.json({ error: "The file content does not match its declared image type." }, { status: 415 });
   const contentType = String(form.get("contentType") || "");
   const entitySlug = String(form.get("entitySlug") || "");
+  const placement = String(form.get("placement") || "gallery");
+  if (!["gallery", "raw_block"].includes(placement)) return NextResponse.json({ error: "Invalid image placement." }, { status: 400 });
   if ((contentType || entitySlug) && !(await isValidMediaAssociation(contentType, entitySlug))) return NextResponse.json({ error: "Choose a valid existing product or brand association." }, { status: 400 });
+  if (placement === "raw_block" && !canReviewMedia(member.role)) return NextResponse.json({ error: "Only editors can manage raw-block photography." }, { status: 403 });
 
   const supabase = await createSupabaseServerClient();
   const id = crypto.randomUUID();
@@ -81,7 +84,12 @@ export async function POST(request: NextRequest) {
     const { error: variantsError } = await supabase.from("media_variants").insert(generated);
     if (variantsError) throw new Error(`Could not save image variants: ${variantsError.message}`);
     if (contentType && entitySlug) {
-      const { error: associationError } = await supabase.from("media_associations").insert({ asset_id: id, content_type: contentType, entity_slug: entitySlug, placement: "gallery" });
+      // A raw-block photo is a single slot per product: a new upload replaces
+      // the previous one so the live page never shows two competing blocks.
+      if (placement === "raw_block") {
+        await supabase.from("media_associations").delete().eq("content_type", "application").eq("entity_slug", entitySlug).eq("placement", "raw_block");
+      }
+      const { error: associationError } = await supabase.from("media_associations").insert({ asset_id: id, content_type: contentType, entity_slug: entitySlug, placement });
       if (associationError) throw new Error(`Image is processed but its catalogue association could not be saved: ${associationError.message}`);
     }
     const { error: finishError } = await supabase.rpc("transition_media_asset", { p_asset_id: id, p_status: "review_needed", p_error: null });

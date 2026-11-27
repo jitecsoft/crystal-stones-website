@@ -13,7 +13,7 @@ const catalogueSlugs: Record<string, Set<string>> = {
   subfamily: new Set(subfamilySlugs),
 };
 
-const dynamicTypes = new Set(["product"]);
+const dynamicTypes = new Set(["product", "application"]);
 
 export async function isValidMediaAssociation(contentType: string, entitySlug: string) {
   if (Object.hasOwn(catalogueSlugs, contentType)) return catalogueSlugs[contentType].has(entitySlug);
