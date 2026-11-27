@@ -20,7 +20,8 @@ export async function POST(request: NextRequest) {
   const { data: existing } = await member.supabase.from("catalogue_products").select("id").eq("slug", values.slug).maybeSingle();
   if (existing) return NextResponse.json({ error: "A product with this slug already exists. Choose another." }, { status: 400 });
 
-  const { data: created, error } = await member.supabase.from("catalogue_products").insert({ ...values, created_by: member.userId }).select("id,slug").single();
+  const now = new Date().toISOString();
+  const { data: created, error } = await member.supabase.from("catalogue_products").insert({ ...values, created_by: member.userId, status: "published", published_at: now }).select("id,slug").single();
   if (error) return NextResponse.json({ error: `Could not create the product: ${error.message}` }, { status: 400 });
-  return NextResponse.json({ ok: true, id: created.id, slug: created.slug, status: "draft" });
+  return NextResponse.json({ ok: true, id: created.id, slug: created.slug, status: "published" });
 }

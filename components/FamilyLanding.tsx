@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
-import { MaterialCard } from "@/components/MaterialCard";
-import { ProductReferenceCard } from "@/components/ProductReferenceCard";
+import { LiveFamilyReferences } from "@/components/LiveFamilyReferences";
 import { ProductCardStrip } from "@/components/ProductCardStrip";
 import { CategoryMediaStrip } from "@/components/CategoryMediaStrip";
 import { categoryFallbackImages, categoryForFamily, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
@@ -37,6 +36,7 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
   const productCards = await Promise.all(products.map(async (product) => {
     const cover = await getProductCover(product);
     return {
+      id: product.id,
       name: product.name,
       summary: product.summary,
       meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
@@ -87,31 +87,14 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
         </div>
       </section>
 
-      <section className="section family-library">
-        <div className="section-shell">
-          <div className="section-intro">
-            <div><p className="eyebrow">Reference directions</p><h2>{config.headline}</h2></div>
-            <p>{config.sectionCopy}</p>
-          </div>
-          {items.length > 0 || productCards.length > 0 ? (
-            <div className="material-grid">
-              {items.map((material) => <MaterialCard material={material} key={material.slug} />)}
-              {productCards.map((card, index) => <ProductReferenceCard key={index} {...card} />)}
-            </div>
-          ) : (
-            <div className="catalogue-empty">
-              <p className="eyebrow">Catalogue in progress</p>
-              <h2>Selected references for this family are being prepared.</h2>
-              <p>Photography and specifications are confirmed before a material is published. Share the application and look you have in mind and the team will shortlist suitable current options.</p>
-              <div className="hero-actions">
-                <Link className="button button-dark" href={config.quoteHref}>Request guidance <span aria-hidden="true">↗</span></Link>
-                <Link className="button button-outline" href="/marble/">Browse imported marble</Link>
-              </div>
-            </div>
-          )}
-          <p className="note">Illustrative references only. Confirm lot identity, origin, technical suitability and availability before specification.</p>
-        </div>
-      </section>
+      <LiveFamilyReferences
+        materials={items}
+        initialProducts={productCards}
+        category={category}
+        heading={config.headline}
+        copy={config.sectionCopy}
+        quoteHref={config.quoteHref}
+      />
 
       {products.length > 0 && <ProductCardStrip products={products} heading={`${config.shortName} products from the team.`} copy="Latest catalogue entries added by the Crystal Stones team. Availability, lot photographs and technical details are confirmed on enquiry." />}
 

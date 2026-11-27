@@ -1,16 +1,17 @@
-import { ProductReferenceCard } from "@/components/ProductReferenceCard";
+import { LiveTeamProductReferences, type ProductCard } from "@/components/LiveTeamProductReferences";
 import {
   categoryFallbackImages,
   getProductCover,
   getPublishedProductsByCategory,
   productCategoryLabel,
+  productCategorySlugs,
   subfamilyLabel,
 } from "@/lib/products/db";
 
 /**
- * One showcase for team-uploaded products: published photos are resolved as
- * covers (a family-level photo whose title matches the product name counts),
- * then each product is shown as an image card linking to its own page.
+ * Server wrapper supplies build-time product cards for SEO; the client
+ * component then refreshes from /api/products so newly published products
+ * appear on their category page without a redeploy.
  */
 export async function TeamProductReferences({
   category,
@@ -29,8 +30,7 @@ export async function TeamProductReferences({
   if (!slugs.length) return null;
   const groups = await Promise.all(slugs.map((slug) => getPublishedProductsByCategory(slug)));
   const products = groups.flat().slice(0, limit);
-  if (!products.length) return null;
-  const cards = await Promise.all(products.map(async (product) => {
+  const cards: ProductCard[] = await Promise.all(products.map(async (product) => {
     const cover = await getProductCover(product);
     return {
       id: product.id,
@@ -43,18 +43,6 @@ export async function TeamProductReferences({
       href: `/material/${product.slug}/`,
     };
   }));
-  return (
-    <section className="section team-products" aria-label={heading}>
-      <div className="section-shell">
-        <div className="section-intro">
-          <div><p className="eyebrow">Team catalogue</p><h2>{heading}</h2></div>
-          <p>{copy}</p>
-        </div>
-        <div className="material-grid">
-          {cards.map((card) => <ProductReferenceCard key={card.id} {...card} />)}
-        </div>
-        <p className="note">Published Crystal Stones photography and catalogue entries. Specifications and current availability are confirmed on enquiry.</p>
-      </div>
-    </section>
-  );
+  const all = Boolean(categories && categories.length === productCategorySlugs.length);
+  return <LiveTeamProductReferences heading={heading} copy={copy} initial={cards} category={category} all={all} />;
 }

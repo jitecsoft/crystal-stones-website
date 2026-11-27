@@ -15,7 +15,7 @@ export default async function NewProductPage() {
     <header className="admin-topbar"><Link href="/admin" className="admin-wordmark">CRYSTAL STONES <span>PRODUCT CATALOGUE</span></Link><div><span className="admin-role">{role.replace("_", " ")}</span><SignOutButton /></div></header>
     <nav className="admin-nav" aria-label="Media workspace"><Link href="/admin/library">Image Library</Link><Link aria-current="page" href="/admin/products">Products</Link></nav>
     <main className="admin-main">
-      <div className="admin-heading"><div><p className="eyebrow">Catalogue operations</p><h1>New product</h1><p>The product stays a draft until you publish it. Photos are attached from the media library after the product exists.</p></div><Link className="text-link" href="/admin/products">← All products</Link></div>
+      <div className="admin-heading"><div><p className="eyebrow">Catalogue operations</p><h1>New product</h1><p>Creating a product publishes it straight away — it appears on its category page within a minute. Photos can be attached here, or added later from the product editor.</p></div><Link className="text-link" href="/admin/products">← All products</Link></div>
       <ProductForm />
     </main>
   </div>;

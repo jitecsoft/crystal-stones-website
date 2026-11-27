@@ -145,7 +145,7 @@ export function ProductForm({ product, galleryCount, coverUrl }: { product?: Pro
     {error && <p className="admin-error admin-field-wide" role="alert">{error}</p>}
     {message && <p className="admin-success admin-field-wide" role="status">{message}</p>}
     <div className="admin-edit-actions admin-field-wide">
-      <button className="button button-dark" disabled={busy}>{busy ? "Working…" : editing ? "Save changes" : "Create product"}</button>
+      <button className="button button-dark" disabled={busy}>{busy ? "Working…" : editing ? "Save changes" : "Create & publish product"}</button>
       {editing && status === "draft" && <button type="button" className="button button-outline" disabled={busy} onClick={() => send("publish")}>Publish</button>}
       {editing && status === "published" && <button type="button" className="button button-outline" disabled={busy} onClick={() => send("unpublish")}>Unpublish</button>}
       {editing && <button type="button" className="admin-product__delete" disabled={busy} onClick={() => send("delete")}>Delete</button>}
