@@ -104,7 +104,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" onSubmit={submit} noValidate>
+    <form className="contact-form" onSubmit={submit} noValidate {...({ toolname: "crystal_stones_contact_enquiry", tooldescription: "Send a project enquiry to the Crystal Stones team with contact details and a message." } as Record<string, string>)}>
       <div className="contact-form__grid">
         <div className="field">
           <label htmlFor="contact-name">Name *</label>

@@ -177,7 +177,7 @@ export function RequirementBuilder() {
         })}
       </div>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate {...({ toolname: "crystal_stones_requirement_brief", tooldescription: "Build a structured stone requirement brief with material, application, area and timing for a Crystal Stones quotation." } as Record<string, string>)}>
         {error && <div className="form-error" role="alert">{error}</div>}
 
         {step === 1 && <div className="form-section">

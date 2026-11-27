@@ -3,6 +3,26 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const origin = request.nextUrl.origin;
+  const linkHeader = `<${origin}/llms.txt>; rel="llms", <${origin}/index.md>; rel="alternate"; type="text/markdown"`;
+
+  // Agent-friendly homepage: RFC 8288 Link header for every request, and a
+  // markdown representation when an agent asks for text/markdown.
+  if (pathname === "/") {
+    const wantsMarkdown = (request.headers.get("accept") ?? "").toLowerCase().includes("text/markdown");
+    if (wantsMarkdown) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/index.md";
+      const response = NextResponse.rewrite(url);
+      response.headers.set("Link", linkHeader);
+      return response;
+    }
+    const response = NextResponse.next();
+    response.headers.set("Link", linkHeader);
+    return response;
+  }
+
   if (!hasSupabaseConfig()) return NextResponse.next();
 
   let response = NextResponse.next({ request });
@@ -28,4 +48,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/", "/admin/:path*"] };

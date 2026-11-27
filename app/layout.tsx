@@ -4,6 +4,7 @@ import "./globals.css";
 import "./redesign.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AgentTools } from "@/components/AgentTools";
 import { siteUrl } from "@/lib/site";
 
 const display = Cormorant_Garamond({
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        <AgentTools />
         <a className="skip-link" href="#page-content">Skip to content</a>
         <Header />
         <div id="page-content" tabIndex={-1}>{children}</div>
