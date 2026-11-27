@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "npm exec tsc -- --project tsconfig.test.json && node --test .test-out/tests/*.test.js",
     "instagram:dry": "node scripts/instagram-publish.mjs",
-    "instagram:publish": "node scripts/instagram-publish.mjs --publish"
+    "instagram:publish": "node scripts/instagram-publish.mjs --publish",
+    "instagram:check": "node scripts/instagram-check.mjs"
   },
   "overrides": {
     "postcss": "^8.5.33",
