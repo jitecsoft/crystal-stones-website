@@ -64,9 +64,10 @@ export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
             <strong>{architecturalBrands.find((brand) => brand.slug === row.brand_slug)?.name ?? row.brand_slug}</strong>
             <span>{row.version_label} · {row.status} · {new Date(row.published_at).toLocaleDateString()}</span>
             <Link href={`/architectural-surfaces/brands/${row.brand_slug}/`} target="_blank" rel="noreferrer">View brand page ↗</Link>
+            <Link href={`/api/admin/catalogues/${row.id}/pdf`} target="_blank" rel="noreferrer">Open PDF privately ↗</Link>
           </li>)}
         </ul> : <p>No catalogues uploaded yet.</p>}
-        <p className="note">The SQL migration <code>supabase/migrations/20261128000000_brand_catalogues.sql</code> must be applied in Supabase before uploads will work.</p>
+        <p className="note">Apply the SQL migrations <code>20261128000000_brand_catalogues.sql</code> and <code>20261128210000_private_brand_catalogues.sql</code> in Supabase before uploading. PDFs are private; only the item cards appear on the public brand page.</p>
       </div>
     </div>
   );

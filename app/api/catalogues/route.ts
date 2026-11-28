@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const [catalogueResult, itemsResult] = await Promise.all([
       supabase.from("brand_catalogues")
-        .select("id,brand_slug,version_label,notes,published_at,pdf_path")
+        .select("id,brand_slug,version_label,notes,published_at")
         .eq("brand_slug", brand).eq("status", "active").order("published_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("brand_catalogue_items")
         .select("id,name,slug,collection,details,status")
@@ -23,11 +23,10 @@ export async function GET(request: NextRequest) {
     ]);
     const catalogue = catalogueResult.data;
     const items = itemsResult.data ?? [];
-    const publicUrl = catalogue?.pdf_path
-      ? supabase.storage.from("brand-catalogues").getPublicUrl(catalogue.pdf_path).data.publicUrl
-      : null;
+    // Never expose the PDF path or a public URL: factory documents can contain
+    // manufacturer contact details. Only catalogue item data is public.
     return NextResponse.json({
-      catalogue: catalogue ? { ...catalogue, url: publicUrl } : null,
+      catalogue: catalogue ? { ...catalogue } : null,
       current: items.filter((item) => item.status === "current"),
       discontinued: items.filter((item) => item.status === "discontinued"),
     }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getArchitecturalBrand, brandCollectionSlug, getBrandCollections } from "@/lib/architectural-brands";
 
 type Item = { id: string; name: string; collection: string; details: { note?: string } };
-type Catalogue = { version_label: string; notes: string; published_at: string; url: string };
+type Catalogue = { version_label: string; notes: string; published_at: string };
 
 export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: string; brandName: string }) {
   const [data, setData] = useState<{ catalogue: Catalogue | null; current: Item[]; discontinued: Item[] } | null>(null);
@@ -31,12 +31,11 @@ export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: strin
       <div className="section-shell">
         <div className="section-intro">
           <div><p className="eyebrow">Manufacturer document</p><h2>The current catalogue.</h2></div>
-          <p>The PDF below is the most recent catalogue received from the manufacturer. All dimensions, finishes and technical claims must be checked against the manufacturer document before specification.</p>
+          <p>The current range from the latest manufacturer catalogue is listed below. The source PDF is kept on file privately and is not published, because factory documents can contain their own contact details. Request technical documents through the enquiry form.</p>
         </div>
         {data.catalogue && (
           <div className="brand-catalogue-current">
-            <a className="button button-dark" href={data.catalogue.url} target="_blank" rel="noreferrer">Open {data.catalogue.version_label} PDF <span aria-hidden="true">↗</span></a>
-            <p className="note">Published {new Date(data.catalogue.published_at).toLocaleDateString()}{data.catalogue.notes ? ` · ${data.catalogue.notes}` : ""}</p>
+            <p className="note">Current catalogue version: {data.catalogue.version_label} · published {new Date(data.catalogue.published_at).toLocaleDateString()}{data.catalogue.notes ? ` · ${data.catalogue.notes}` : ""}</p>
           </div>
         )}
         {data.current.length > 0 && (
