@@ -280,7 +280,7 @@ export async function getProductCover(product: { slug: string; name: string; cat
       teamPhoto: false,
     };
   } catch { /* fall through to the team-photo match */ }
-  const team = await getPublishedTeamPhotoForProduct(product.name, product.category);
+  const team = await getPublishedTeamPhotoForProduct(product.name, product.category, product.slug);
   if (!team) return null;
   return {
     url: team.url,

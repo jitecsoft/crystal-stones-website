@@ -51,20 +51,24 @@ export async function getPublishedCategoryMedia(category: string, limit = 12): P
  * published photo useful in both the category strip and the product page
  * without requiring a second upload or a database migration.
  */
-export async function getPublishedTeamPhotoForProduct(name: string, category: string): Promise<PublishedCategoryImage | null> {
+export async function getPublishedTeamPhotoForProduct(name: string, category: string, slug?: string): Promise<PublishedCategoryImage | null> {
   if (!hasSupabaseConfig()) return null;
   const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   try {
     const { url, key } = getSupabaseConfig();
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    // A team photo may have been tagged to the category, one of its colour
+    // families, or the material/product itself. Match the title exactly so a
+    // photo of a different stone is never borrowed.
+    const slugs = [category, ...subfamiliesForCategory(category).map((sub) => sub.slug), ...(slug ? [slug] : [])];
     const { data } = await supabase
       .from("published_media")
-      .select("id,title,alt_text,caption,attribution,public_path,width,height,position")
-      .eq("content_type", "family")
-      .eq("entity_slug", category)
+      .select("id,title,alt_text,caption,attribution,public_path,width,height,position,content_type,entity_slug")
+      .in("content_type", ["family", "subfamily", "material", "product"])
+      .in("entity_slug", slugs)
       .eq("variant", "detail")
       .order("position", { ascending: true })
-      .limit(48);
+      .limit(96);
     const wanted = normalise(name);
     const match = (data ?? []).find((item) => normalise(item.title) === wanted);
     if (!match?.public_path) return null;
