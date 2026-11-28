@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { architecturalBrands } from "@/lib/architectural-brands";
+
+type CatalogueRow = { id: string; brand_slug: string; version_label: string; status: string; published_at: string; pdf_path: string };
+
+export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
+  const router = useRouter();
+  const [brandSlug, setBrandSlug] = useState(architecturalBrands[0]?.slug ?? "techlam");
+  const [versionLabel, setVersionLabel] = useState("");
+  const [notes, setNotes] = useState("");
+  const [items, setItems] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => { setVersionLabel(""); }, [brandSlug]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!file) { setError("Choose the PDF catalogue."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const data = new FormData();
+    data.append("brandSlug", brandSlug);
+    data.append("versionLabel", versionLabel);
+    data.append("notes", notes);
+    data.append("items", items);
+    data.append("pdf", file);
+    try {
+      const response = await fetch("/api/admin/catalogues", { method: "POST", body: data });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Upload failed.");
+      setMessage(`Published ${result.items ?? 0} current item(s). The previous catalogue is archived and its items are marked discontinued.`);
+      setVersionLabel(""); setNotes(""); setItems(""); setFile(null);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-field-grid">
+      <form className="admin-field-grid admin-card" onSubmit={submit}>
+        <label>Brand<select value={brandSlug} onChange={(event) => setBrandSlug(event.target.value)}>{architecturalBrands.map((brand) => <option key={brand.slug} value={brand.slug}>{brand.name}</option>)}</select></label>
+        <label>Version label<input value={versionLabel} onChange={(event) => setVersionLabel(event.target.value)} placeholder="2027 general catalogue" maxLength={120} required /></label>
+        <label className="admin-field-wide">Notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} maxLength={2000} placeholder="Effective date, source, revisions…" /></label>
+        <label className="admin-field-wide">Current items (optional)<textarea value={items} onChange={(event) => setItems(event.target.value)} rows={8} placeholder={"One per line. Collection — Item name | optional detail\nPure — Ice\nBlaze — Snow | new for 2027"} /><small>Anything already on the site but missing here is kept in the archive as discontinued, not deleted.</small></label>
+        <label className="admin-field-wide">Catalogue PDF<input type="file" accept="application/pdf,.pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required /></label>
+        {error && <p className="admin-error admin-field-wide" role="alert">{error}</p>}
+        {message && <p className="admin-success admin-field-wide" role="status">{message}</p>}
+        <div className="admin-edit-actions admin-field-wide"><button className="button button-dark" disabled={busy}>{busy ? "Publishing…" : "Publish catalogue"}</button></div>
+      </form>
+
+      <div className="admin-card admin-field-wide">
+        <h2>Published catalogues</h2>
+        {initial.length ? <ul className="admin-catalogue-list">
+          {initial.map((row) => <li key={row.id}>
+            <strong>{architecturalBrands.find((brand) => brand.slug === row.brand_slug)?.name ?? row.brand_slug}</strong>
+            <span>{row.version_label} · {row.status} · {new Date(row.published_at).toLocaleDateString()}</span>
+            <Link href={`/architectural-surfaces/brands/${row.brand_slug}/`} target="_blank" rel="noreferrer">View brand page ↗</Link>
+          </li>)}
+        </ul> : <p>No catalogues uploaded yet.</p>}
+        <p className="note">The SQL migration <code>supabase/migrations/20261128000000_brand_catalogues.sql</code> must be applied in Supabase before uploads will work.</p>
+      </div>
+    </div>
+  );
+}

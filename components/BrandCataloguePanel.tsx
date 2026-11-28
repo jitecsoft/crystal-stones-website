@@ -1,0 +1,50 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+type Item = { id: string; name: string; collection: string; details: { note?: string } };
+type Catalogue = { version_label: string; notes: string; published_at: string; url: string };
+
+export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: string; brandName: string }) {
+  const [data, setData] = useState<{ catalogue: Catalogue | null; current: Item[]; discontinued: Item[] } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/catalogues?brand=${encodeURIComponent(brandSlug)}`, { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then((res) => res.ok ? res.json() : { catalogue: null, current: [], discontinued: [] })
+      .then((result) => { if (active) setData(result); })
+      .catch(() => { if (active) setData({ catalogue: null, current: [], discontinued: [] }); });
+    return () => { active = false; };
+  }, [brandSlug]);
+
+  if (!data || (!data.catalogue && !data.discontinued.length)) return null;
+  return (
+    <section className="brand-catalogue-panel" aria-label={`${brandName} catalogue documents`}>
+      <div className="section-shell">
+        <div className="section-intro">
+          <div><p className="eyebrow">Manufacturer document</p><h2>The current catalogue.</h2></div>
+          <p>The PDF below is the most recent catalogue received from the manufacturer. All dimensions, finishes and technical claims must be checked against the manufacturer document before specification.</p>
+        </div>
+        {data.catalogue && (
+          <div className="brand-catalogue-current">
+            <a className="button button-dark" href={data.catalogue.url} target="_blank" rel="noreferrer">Open {data.catalogue.version_label} PDF <span aria-hidden="true">↗</span></a>
+            <p className="note">Published {new Date(data.catalogue.published_at).toLocaleDateString()}{data.catalogue.notes ? ` · ${data.catalogue.notes}` : ""}</p>
+          </div>
+        )}
+        {data.discontinued.length > 0 && (
+          <div className="brand-catalogue-archive">
+            <h3>Archive — items no longer in the current catalogue</h3>
+            <p>Kept for reference and reorder enquiries. Availability is confirmed with the manufacturer.</p>
+            <ul>
+              {data.discontinued.slice(0, 60).map((item) => <li key={item.id}>
+                <strong>{item.name}</strong>{item.collection && <span> · {item.collection}</span>}
+                {item.details?.note && <small>{item.details.note}</small>}
+                <Link href={`/requirement-builder/?${new URLSearchParams({ material: "Architectural surface", stone: brandName, notes: `Enquiry about archived item: ${item.name}` }).toString()}`}>Ask about this item ↗</Link>
+              </li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
