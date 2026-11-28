@@ -151,3 +151,29 @@ export function subfamiliesForCategory(category: string) {
 export function isValidSubfamily(slug: string) {
   return subfamilySlugs.includes(slug);
 }
+
+/** Choose the colour-family sub-category for a product from its colour attributes. */
+export function subfamilyForColours(category: string, colours: string[]): string | null {
+  const list = (categorySubfamilies as Record<string, { slug: string; label: string }[]>)[category] ?? [];
+  const text = colours.join(" ").toLowerCase();
+  const rules: [string, string[]][] = [
+    ["black", ["black", "charcoal", "noir", "graphite", "dark"]],
+    ["white", ["white", "ivory", "bianco", "blanc"]],
+    ["grey", ["grey", "gray", "silver", "smoke"]],
+    ["red", ["red", "rosso", "rojo"]],
+    ["pink", ["pink", "rose", "rosa"]],
+    ["green", ["green", "verde", "olive", "emerald"]],
+    ["blue", ["blue", "bleu", "azzurro"]],
+    ["beige", ["beige", "cream", "ivory", "sand"]],
+    ["brown", ["brown", "marrone", "chocolate", "walnut", "noce"]],
+    ["coloured", ["coloured", "multicolour", "gold", "yellow", "violet", "lilac"]],
+  ];
+  for (const [key, words] of rules) {
+    if (words.some((word) => text.includes(word))) {
+      const match = list.find((sub) => sub.slug.includes(key) || sub.label.toLowerCase().includes(key));
+      if (match) return match.slug;
+    }
+  }
+  return null;
+}
+

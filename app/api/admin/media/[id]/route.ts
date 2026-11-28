@@ -39,16 +39,12 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     if (updateError) return NextResponse.json({ error: `Could not save metadata: ${updateError.message}` }, { status: 400 });
     const { data: existing } = await member.supabase.from("media_associations").select("id,content_type,entity_slug,placement").eq("asset_id", id);
     const currentMatch = existing?.find((entry) => entry.content_type === values.contentType && entry.entity_slug === values.entitySlug && entry.placement === "gallery");
-    let keepId = currentMatch?.id;
+    // Keep every existing association (a product photo is also filed under
+    // its colour family). Adding a different selection here adds a link
+    // rather than silently detaching the image from its product page.
     if (values.contentType && values.entitySlug && !currentMatch) {
-      const { data: created, error: associationError } = await member.supabase.from("media_associations").insert({ asset_id: id, content_type: values.contentType, entity_slug: values.entitySlug, placement: "gallery" }).select("id").single();
+      const { error: associationError } = await member.supabase.from("media_associations").insert({ asset_id: id, content_type: values.contentType, entity_slug: values.entitySlug, placement: "gallery" }).select("id").single();
       if (associationError) return NextResponse.json({ error: `Metadata saved, but catalogue association needs review: ${associationError.message}` }, { status: 400 });
-      keepId = created.id;
-    }
-    const removeIds = (existing ?? []).filter((entry) => entry.id !== keepId).map((entry) => entry.id);
-    if (removeIds.length) {
-      const { error: removeError } = await member.supabase.from("media_associations").delete().in("id", removeIds);
-      if (removeError) return NextResponse.json({ error: `Metadata saved, but the previous association could not be removed: ${removeError.message}` }, { status: 400 });
     }
     return NextResponse.json({ ok: true });
   }

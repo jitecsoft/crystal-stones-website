@@ -30,7 +30,7 @@ type Values = { title: string; altText: string; caption: string; description: st
  * save request untouched rather than being edited in two places.
  */
 export function MediaMetadataEditor({ asset, products = [], onSave }: { asset: EditableMediaAsset; products?: { slug: string; name: string }[]; onSave: (values: Values) => Promise<void> }) {
-  const currentAssociation = asset.media_associations[0];
+  const currentAssociation = asset.media_associations.find((association) => association.content_type === "product") ?? asset.media_associations[0];
   const [values, setValues] = useState<Values>({
     title: asset.title, altText: asset.alt_text, caption: asset.caption, description: asset.description,
     seoTitle: asset.seo_title, seoDescription: asset.seo_description, attribution: asset.attribution,

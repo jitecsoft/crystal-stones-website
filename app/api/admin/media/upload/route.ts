@@ -6,6 +6,8 @@ import { getMediaMember } from "@/lib/media/auth";
 import { validateMediaUpload, canReviewMedia } from "@/lib/media/domain";
 import { createResponsiveWebpVariants, refineStoneImage } from "@/lib/media/image-processing";
 import { isValidMediaAssociation } from "@/lib/media/catalogue";
+import { isValidSubfamily, subfamilyForColours } from "@/lib/products/categories";
+import { subfamilyForImage } from "@/lib/media/image-colour";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -38,6 +40,17 @@ export async function POST(request: NextRequest) {
   if (placement === "raw_block" && !canReviewMedia(member.role)) return NextResponse.json({ error: "Only editors can manage raw-block photography." }, { status: 403 });
 
   const supabase = await createSupabaseServerClient();
+
+  // Product uploads own their photo first, and also file it under the right
+  // colour family. Prefer the product's chosen sub-family, then its colour
+  // attributes, then a quick tone analysis of the image itself.
+  let autoSubfamily: string | null = null;
+  if (contentType === "product" && entitySlug) {
+    const { data: product } = await supabase.from("catalogue_products").select("category,subfamily,colours").eq("slug", entitySlug).maybeSingle();
+    if (product?.subfamily && isValidSubfamily(product.subfamily)) autoSubfamily = product.subfamily;
+    else if (product) autoSubfamily = subfamilyForColours(product.category, Array.isArray(product.colours) ? product.colours : []) ?? await subfamilyForImage(buffer, product.category);
+  }
+
   const id = crypto.randomUUID();
   const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" } as Record<string, string>)[file.type];
   const originalPath = `${member.userId}/${id}/original.${extension}`;
@@ -84,12 +97,17 @@ export async function POST(request: NextRequest) {
     const { error: variantsError } = await supabase.from("media_variants").insert(generated);
     if (variantsError) throw new Error(`Could not save image variants: ${variantsError.message}`);
     if (contentType && entitySlug) {
+      const associations: { asset_id: string; content_type: string; entity_slug: string; placement: string }[] = [];
       // A raw-block photo is a single slot per product: a new upload replaces
       // the previous one so the live page never shows two competing blocks.
       if (placement === "raw_block") {
         await supabase.from("media_associations").delete().eq("content_type", "application").eq("entity_slug", entitySlug).eq("placement", "raw_block");
       }
-      const { error: associationError } = await supabase.from("media_associations").insert({ asset_id: id, content_type: contentType, entity_slug: entitySlug, placement });
+      associations.push({ asset_id: id, content_type: contentType, entity_slug: entitySlug, placement });
+      if (contentType === "product" && placement === "gallery" && autoSubfamily && autoSubfamily !== entitySlug) {
+        associations.push({ asset_id: id, content_type: "subfamily", entity_slug: autoSubfamily, placement: "gallery" });
+      }
+      const { error: associationError } = await supabase.from("media_associations").insert(associations);
       if (associationError) throw new Error(`Image is processed but its catalogue association could not be saved: ${associationError.message}`);
     }
     const { error: finishError } = await supabase.rpc("transition_media_asset", { p_asset_id: id, p_status: "review_needed", p_error: null });
@@ -97,5 +115,5 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Image processing failed.");
   }
-  return NextResponse.json({ ok: true, id, status: "review_needed", note: processingNote }, { status: 201 });
+  return NextResponse.json({ ok: true, id, status: "review_needed", note: processingNote, subfamily: autoSubfamily }, { status: 201 });
 }
