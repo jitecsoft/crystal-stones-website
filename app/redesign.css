@@ -1805,6 +1805,11 @@ body.menu-open { overflow: hidden; }
 
 .brand-catalogue-panel { border-top: 1px solid var(--line); padding-block: clamp(50px, 7vw, 84px); }
 .brand-catalogue-current { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.brand-catalogue-current-items { margin-top: 36px; }
+.brand-catalogue-current-items .brand-collection-card__body { padding: 12px; }
+.brand-catalogue-current-items .brand-collection-grid .brand-collection-card h3 { padding: 4px 0 0; margin: 0; }
+.brand-collection-card__meta { color: var(--clay); font-size: 8.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.brand-collection-card__note { margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .brand-catalogue-archive { margin-top: 34px; }
 .brand-catalogue-archive h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 24px; font-weight: 500; }
 .brand-catalogue-archive > p { margin: 0 0 16px; color: var(--muted); font-size: 11px; }

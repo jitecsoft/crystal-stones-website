@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { getArchitecturalBrand, brandCollectionSlug, getBrandCollections } from "@/lib/architectural-brands";
 
 type Item = { id: string; name: string; collection: string; details: { note?: string } };
 type Catalogue = { version_label: string; notes: string; published_at: string; url: string };
@@ -17,7 +18,14 @@ export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: strin
     return () => { active = false; };
   }, [brandSlug]);
 
-  if (!data || (!data.catalogue && !data.discontinued.length)) return null;
+  if (!data || (!data.catalogue && !data.current.length && !data.discontinued.length)) return null;
+  const brand = getArchitecturalBrand(brandSlug);
+  const collectionSlugs = new Set((brand ? getBrandCollections(brand) : []).map((collection) => brandCollectionSlug(collection.name)));
+  const itemHref = (item: Item) => {
+    const slug = brandCollectionSlug(item.name);
+    if (collectionSlugs.has(slug)) return `/architectural-surfaces/brands/${brandSlug}/${slug}/`;
+    return `/requirement-builder/?${new URLSearchParams({ material: "Architectural surface", stone: brandName, notes: `Enquiry about ${brandName} ${item.name}${item.collection ? ` (${item.collection})` : ""}.` }).toString()}`;
+  };
   return (
     <section className="brand-catalogue-panel" aria-label={`${brandName} catalogue documents`}>
       <div className="section-shell">
@@ -29,6 +37,21 @@ export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: strin
           <div className="brand-catalogue-current">
             <a className="button button-dark" href={data.catalogue.url} target="_blank" rel="noreferrer">Open {data.catalogue.version_label} PDF <span aria-hidden="true">↗</span></a>
             <p className="note">Published {new Date(data.catalogue.published_at).toLocaleDateString()}{data.catalogue.notes ? ` · ${data.catalogue.notes}` : ""}</p>
+          </div>
+        )}
+        {data.current.length > 0 && (
+          <div className="brand-catalogue-current-items">
+            <div className="section-intro"><div><p className="eyebrow">From the uploaded catalogue</p><h2>Current items.</h2></div><p>{data.current.length} item{data.current.length === 1 ? "" : "s"} from the latest manufacturer catalogue. Open a known collection page or ask the team about a newly added item.</p></div>
+            <div className="brand-collection-grid">
+              {data.current.map((item) => <Link className="brand-collection-card" key={item.id} href={itemHref(item)}>
+                <div className="brand-collection-card__body">
+                  {item.collection && <p className="brand-collection-card__meta">{item.collection}</p>}
+                  <h3>{item.name}</h3>
+                  {item.details?.note && <p className="brand-collection-card__note">{item.details.note}</p>}
+                  <span className="brand-collection-card__cta">View item <em aria-hidden="true">↗</em></span>
+                </div>
+              </Link>)}
+            </div>
           </div>
         )}
         {data.discontinued.length > 0 && (
