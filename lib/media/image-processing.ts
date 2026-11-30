@@ -9,7 +9,11 @@ const targets = [
 ] as const;
 
 export async function createResponsiveWebpVariants(buffer: Buffer) {
-  const results = await Promise.all(targets.map(async ({ variant, width, quality }) => {
+  const results: { variant: string; data: Buffer; size: number; width: number; height: number }[] = [];
+  // Run one variant at a time. Parallel sharp pipelines on a large photo can
+  // exhaust the memory allowance of smaller shared hosts, which made uploads
+  // fail with an opaque 500. Sequential processing is slower but reliable.
+  for (const { variant, width, quality } of targets) {
     const pipeline = sharp(buffer, { failOn: "error", limitInputPixels: 100_000_000 })
       .rotate()
       .resize({ width, withoutEnlargement: true });
@@ -17,8 +21,8 @@ export async function createResponsiveWebpVariants(buffer: Buffer) {
     // crisp without introducing halos or visible artefacts.
     if (variant !== "thumbnail") pipeline.sharpen({ sigma: 0.8, m1: 0.3, m2: 0.5 });
     const output = await pipeline.webp({ quality, effort: 4 }).toBuffer({ resolveWithObject: true });
-    return { variant, data: output.data, size: output.info.size, width: output.info.width, height: output.info.height };
-  }));
+    results.push({ variant, data: output.data, size: output.info.size, width: output.info.width, height: output.info.height });
+  }
   return results;
 }
 

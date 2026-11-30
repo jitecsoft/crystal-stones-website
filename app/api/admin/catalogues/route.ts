@@ -1,26 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMediaMember } from "@/lib/media/auth";
 import { canReviewMedia } from "@/lib/media/domain";
-import { getArchitecturalBrand, brandCollectionSlug } from "@/lib/architectural-brands";
+import { getArchitecturalBrand } from "@/lib/architectural-brands";
+import { MAX_CATALOGUE_PDF_BYTES, MAX_CATALOGUE_PDF_LABEL } from "@/lib/catalogue-limits";
+import { parseCatalogueItems } from "@/lib/catalogue-items";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const MAX_PDF = 25 * 1024 * 1024;
-
-function parseItems(text: string) {
-  return text.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
-    const [main, ...extra] = line.split("|");
-    const parts = main.split(/\s+[—–-]\s+/);
-    const collection = parts.length > 1 ? parts[0].trim() : "";
-    const name = (parts.length > 1 ? parts.slice(1).join(" ") : parts[0]).trim();
-    return {
-      name,
-      collection,
-      slug: brandCollectionSlug(name),
-      details: extra.length ? { note: extra.join("|").trim() } : {},
-    };
-  }).filter((item) => item.name);
-}
 
 export async function GET() {
   const member = await getMediaMember();
@@ -50,9 +36,9 @@ export async function POST(request: NextRequest) {
   if (!versionLabel) return NextResponse.json({ error: "Add a version label, e.g. 2027 general catalogue." }, { status: 400 });
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a PDF file." }, { status: 400 });
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return NextResponse.json({ error: "Only PDF catalogues are accepted." }, { status: 400 });
-  if (file.size > MAX_PDF) return NextResponse.json({ error: "The PDF is larger than 25 MB." }, { status: 400 });
+  if (file.size > MAX_CATALOGUE_PDF_BYTES) return NextResponse.json({ error: `The PDF is larger than ${MAX_CATALOGUE_PDF_LABEL}.` }, { status: 400 });
 
-  const items = parseItems(String(form.get("items") || ""));
+  const items = parseCatalogueItems(String(form.get("items") || ""));
   const id = crypto.randomUUID();
   const pdfPath = `${brandSlug}/${id}.pdf`;
 

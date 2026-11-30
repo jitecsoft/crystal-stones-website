@@ -98,12 +98,12 @@ const marbleImages: Record<"white" | "beige" | "grey" | "dark" | "pink" | "brown
 };
 
 /**
- * Per-variety reference imagery for the Italian catalogue. Each entry is a
- * photograph of the named stone (Wikimedia Commons) or a closely
- * colour/pattern-matched surface (Pexels); none of them are current lots, so
- * every alt/usage string says so. Varieties without an entry fall back to the
- * colour-matched illustrative images below (currently only Calacatta Viola,
- * for which no honest variety photograph exists in free sources).
+ * Per-variety reference imagery. Entries are photographs of the named stone
+ * (Wikimedia Commons) or a closely colour/pattern-matched surface (Pexels);
+ * none are current lots, so every alt/usage string says so. Italian, Turkish,
+ * Spanish, Greek and Portuguese varieties with a free, honestly attributable
+ * photograph are listed here. Varieties without an entry fall back to the
+ * colour-matched illustrative images below.
  */
 const varietyImageOverrides: Record<string, MarbleImage> = {
   statuario: {
@@ -188,6 +188,41 @@ const varietyImageOverrides: Record<string, MarbleImage> = {
     alt: "Polished grey marble slab with white and golden veining, shown as a character reference for Grigio Orobico; not a current lot",
     attribution: "Pexels stock photography",
     usage: "Reference imagery for veining character; not a photograph of a current slab",
+    illustrative: true,
+  },
+  "burdur-beige": {
+    src: "/images/catalogue/imported-marble/commons-burdur-beige-marble.webp",
+    alt: "Reference photograph of Burdur beige marble from the Burdur region of Turkey; not a current lot",
+    attribution: "Wikimedia Commons · CC BY-SA 3.0",
+    usage: "Reference photograph of the named Turkish variety; confirm the specific lot before specification",
+    illustrative: true,
+  },
+  "milas-lilac": {
+    src: "/images/catalogue/imported-marble/commons-milas-lilac-marble.webp",
+    alt: "Reference photograph of Milas Lilac marble from the Milas area of Turkey, with a scale marker; not a current lot",
+    attribution: "Wikimedia Commons · CC BY-SA 4.0",
+    usage: "Reference photograph of the named Turkish variety; confirm the specific lot before specification",
+    illustrative: true,
+  },
+  "crema-marfil": {
+    src: "/images/catalogue/imported-marble/commons-crema-marfil-marble.webp",
+    alt: "Reference photograph of a Crema Marfil marble surface from the Alicante region of Spain; not a current lot",
+    attribution: "Wikimedia Commons · Panoramio · CC BY 3.0",
+    usage: "Reference photograph of the named Spanish material; confirm the specific lot before specification",
+    illustrative: true,
+  },
+  "thassos-white": {
+    src: "/images/catalogue/imported-marble/commons-thassos-marble.webp",
+    alt: "Reference photograph of Thassos marble from the Greek island of Thassos, white crystalline structure; not a current lot",
+    attribution: "Wikimedia Commons · public domain",
+    usage: "Reference photograph of the named Greek variety; confirm the specific lot before specification",
+    illustrative: true,
+  },
+  estremoz: {
+    src: "/images/catalogue/imported-marble/commons-estremoz-rose-marble.webp",
+    alt: "Reference photograph of Estremoz Rose marble from the Estremoz district of Portugal, with a scale marker; not a current lot",
+    attribution: "Wikimedia Commons · CC BY-SA 4.0",
+    usage: "Reference photograph of the named Portuguese material; confirm the specific lot before specification",
     illustrative: true,
   },
 };
@@ -286,6 +321,40 @@ export const marbleOrigins: { slug: MarbleOriginSlug; name: string; country?: Ma
   { slug: "portugal", name: "Portuguese Marble", country: "Portugal", intro: "Begin with the documented Estremoz marble district. Add individual Portuguese varieties after their source and family are verified." },
   { slug: "other", name: "Other Imported Origins", intro: "Trade names with more than one possible source stay here until the quarry, country and stone family are confirmed." },
 ];
+
+/** Named-stone reference image for each origin hero. Attribution is shown on the page. */
+export const originHeroImages: Partial<Record<MarbleOriginSlug, { src: string; alt: string; caption: string; attribution: string }>> = {
+  italy: {
+    src: "/images/catalogue/imported-marble/commons-statuario-marble.webp",
+    alt: "Reference photograph of Statuario marble from the Carrara district of Italy; not a current lot",
+    caption: "Statuario · Carrara district, Italy",
+    attribution: "Wikimedia Commons · Lysippos · CC BY-SA 3.0",
+  },
+  turkey: {
+    src: "/images/catalogue/imported-marble/commons-burdur-beige-marble.webp",
+    alt: "Reference photograph of Burdur beige marble from the Burdur region of Turkey; not a current lot",
+    caption: "Burdur Beige · Burdur, Turkey",
+    attribution: "Wikimedia Commons · CC BY-SA 3.0",
+  },
+  spain: {
+    src: "/images/catalogue/imported-marble/commons-crema-marfil-marble.webp",
+    alt: "Reference photograph of Crema Marfil marble from the Alicante region of Spain; not a current lot",
+    caption: "Crema Marfil · Alicante, Spain",
+    attribution: "Wikimedia Commons · Panoramio · CC BY 3.0",
+  },
+  greece: {
+    src: "/images/catalogue/imported-marble/commons-thassos-marble.webp",
+    alt: "Reference photograph of Thassos marble from the Greek island of Thassos; not a current lot",
+    caption: "Thassos White · Thassos, Greece",
+    attribution: "Wikimedia Commons · public domain",
+  },
+  portugal: {
+    src: "/images/catalogue/imported-marble/commons-estremoz-rose-marble.webp",
+    alt: "Reference photograph of Estremoz Rose marble from the Estremoz district of Portugal; not a current lot",
+    caption: "Estremoz Rose · Estremoz, Portugal",
+    attribution: "Wikimedia Commons · CC BY-SA 4.0",
+  },
+};
 
 export function productsForOrigin(slug: MarbleOriginSlug) {
   if (slug === "other") return importedMarbleVarieties.filter((item) => item.origin.country === null && item.origin.suggestedCountries.length > 1);

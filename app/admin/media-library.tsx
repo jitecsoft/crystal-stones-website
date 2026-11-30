@@ -11,6 +11,7 @@ import { categorySubfamilies, productCategories } from "@/lib/products/categorie
 import Image from "next/image";
 import Link from "next/link";
 import { placementHref } from "@/lib/media/placement";
+import { prepareImageForUpload } from "@/lib/media/client-image";
 import { MediaMetadataEditor, type EditableMediaAsset } from "./MediaMetadataEditor";
 
 type Asset = EditableMediaAsset & { status: string; error_message: string | null; created_at: string; original_mime: string; original_bytes: number; width: number | null; height: number | null; created_by: string; assigned_to: string | null; previewUrl?: string };
@@ -32,11 +33,15 @@ export function MediaLibrary({ assets: initial, products = [], role }: { assets:
   /** The assistant reads the first selected file so it can suggest batch
    *  metadata before anything is uploaded. */
   useEffect(() => {
+    let cancelled = false;
     if (!files.length) { setPreview(null); return; }
-    const reader = new FileReader();
-    reader.onload = () => setPreview(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(files[0]);
-    return () => { reader.onload = null; };
+    prepareImageForUpload(files[0]).then((file) => {
+      if (cancelled) return;
+      const reader = new FileReader();
+      reader.onload = () => { if (!cancelled) setPreview(typeof reader.result === "string" ? reader.result : null); };
+      reader.readAsDataURL(file);
+    });
+    return () => { cancelled = true; };
   }, [files]);
 
   function choose(event: ChangeEvent<HTMLInputElement>) { setFiles((current) => [...current, ...Array.from(event.target.files ?? [])]); event.target.value = ""; }
@@ -60,19 +65,27 @@ export function MediaLibrary({ assets: initial, products = [], role }: { assets:
   }
 
   async function upload() {
-    const invalid = files.find((file) => !ALLOWED_MEDIA_TYPES.has(file.type) || file.size > MAX_MEDIA_BYTES || file.size === 0);
-    if (invalid) { setError(`${invalid.name}: use JPEG, PNG, WebP or AVIF up to 15 MB.`); return; }
+    const unsupported = files.find((file) => !ALLOWED_MEDIA_TYPES.has(file.type) || file.size === 0);
+    if (unsupported) { setError(`${unsupported.name}: use JPEG, PNG, WebP or AVIF.`); return; }
     setBusy(true); setError(""); setMessage("");
     let completed = 0;
-    for (const file of files) {
+    for (const original of files) {
+      const file = await prepareImageForUpload(original);
+      if (file.size > MAX_MEDIA_BYTES) { setError(`${original.name}: still larger than 15 MB after resizing. Use a smaller image.`); break; }
       const body = new FormData(); body.set("file", file);
       for (const [key, value] of Object.entries(form)) body.set(key, value);
       if (association) { body.set("contentType", association.split(":")[0]); body.set("entitySlug", association.split(":")[1]); }
       let response: Response;
       try { response = await fetch("/api/admin/media/upload", { method: "POST", body }); }
-      catch { setError(`${file.name}: Network error. Check your connection and retry the remaining image batch.`); break; }
+      catch { setError(`${original.name}: Network error. Check your connection and retry the remaining image batch.`); break; }
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) { setError(`${file.name}: ${result.error || "Upload failed."}`); break; }
+      if (!response.ok) {
+        const detail = response.status === 413
+          ? "The hosting server rejected the upload as too large. Try a smaller image."
+          : result.error || `Upload failed (HTTP ${response.status}).`;
+        setError(`${original.name}: ${detail}`);
+        break;
+      }
       completed += 1;
       setMessage(`Processed ${completed} of ${files.length} image${files.length === 1 ? "" : "s"}…`);
     }
@@ -104,7 +117,7 @@ export function MediaLibrary({ assets: initial, products = [], role }: { assets:
 
   return <>
     <section className="admin-upload"><div className="admin-section-heading"><div><h2>Bulk upload</h2><p>Files are checked, retained privately and converted to responsive WebP previews.</p></div><span>15 MB per file</span></div>
-      <label className="admin-dropzone" onDragOver={(event) => event.preventDefault()} onDrop={drop}><span className="admin-dropzone-icon">＋</span><strong>Drop images here or browse</strong><span>JPEG, PNG, WebP or AVIF · maximum 15 MB each</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={choose} /></label>
+      <label className="admin-dropzone" onDragOver={(event) => event.preventDefault()} onDrop={drop}><span className="admin-dropzone-icon">＋</span><strong>Drop images here or browse</strong><span>JPEG, PNG, WebP or AVIF · large photos are resized automatically</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={choose} /></label>
       {!!files.length && <div className="admin-filelist"><strong>{files.length} selected</strong>{files.map((file, i) => <div key={`${file.name}-${i}`}><span>{file.name}</span><span>{(file.size / 1024 / 1024).toFixed(1)} MB</span><button aria-label={`Remove ${file.name}`} onClick={() => setFiles((current) => current.filter((_, index) => index !== i))}>Remove</button></div>)}</div>}
       <div className="admin-metadata"><p className="eyebrow">Shared metadata for this batch</p><div className="admin-field-grid"><div className="admin-field-wide"><AiFill mode="media" imageUrl={preview} name={form.title} description={form.description} onFill={applyBatchAi} /></div><label>Image title<input value={form.title} onChange={(e) => update("title", e.target.value)} maxLength={180} /></label><label>Alt text<input value={form.altText} onChange={(e) => update("altText", e.target.value)} maxLength={240} /></label><label>Caption<input value={form.caption} onChange={(e) => update("caption", e.target.value)} maxLength={500} /></label><label>SEO title<input value={form.seoTitle} onChange={(e) => update("seoTitle", e.target.value)} maxLength={180} /></label><label className="admin-field-wide">Description<textarea value={form.description} onChange={(e) => update("description", e.target.value)} maxLength={3000} rows={3} /></label><label className="admin-field-wide">SEO description<textarea value={form.seoDescription} onChange={(e) => update("seoDescription", e.target.value)} maxLength={320} rows={2} /></label><label>Image attribution<input value={form.attribution} onChange={(e) => update("attribution", e.target.value)} maxLength={500} /></label><label>Usage rights<input value={form.usageRights} onChange={(e) => update("usageRights", e.target.value)} maxLength={1000} /></label><label className="admin-field-wide">Source URL<input type="url" value={form.sourceUrl} onChange={(e) => update("sourceUrl", e.target.value)} maxLength={1000} /></label><label className="admin-field-wide">Associate with catalogue item<select value={association} onChange={(e) => setAssociation(e.target.value)}><option value="">No catalogue association</option><optgroup label="Stone categories">{productCategories.map((item) => <option key={`family:${item.slug}`} value={`family:${item.slug}`}>{item.label} (category)</option>)}</optgroup><optgroup label="Colour families">{Object.values(categorySubfamilies).flat().map((item) => <option key={`subfamily:${item.slug}`} value={`subfamily:${item.slug}`}>{item.label}</option>)}</optgroup><optgroup label="Materials">{materials.map((item) => <option key={`material:${item.slug}`} value={`material:${item.slug}`}>{item.name}</option>)}</optgroup><optgroup label="Imported marble varieties">{importedMarbleVarieties.map((item) => <option key={`marble_variety:${item.slug}`} value={`marble_variety:${item.slug}`}>{item.name}</option>)}</optgroup><optgroup label="Architectural brands">{architecturalBrands.map((item) => <option key={`brand:${item.slug}`} value={`brand:${item.slug}`}>{item.name}</option>)}</optgroup></select></label></div><p className="admin-help">Metadata stays editable and unpublished until review. AI suggestions are not configured; enter and verify content manually.</p>{!editor && <p className="admin-help">Your uploader role can add files. An editor will associate and publish content.</p>}<button className="button button-dark" disabled={busy || !files.length} onClick={upload}>{busy ? "Working…" : `Upload ${files.length || "selected"} image${files.length === 1 ? "" : "s"}`}</button></div>
     </section>

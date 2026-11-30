@@ -38,6 +38,13 @@ export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: strin
             <p className="note">Current catalogue version: {data.catalogue.version_label} · published {new Date(data.catalogue.published_at).toLocaleDateString()}{data.catalogue.notes ? ` · ${data.catalogue.notes}` : ""}</p>
           </div>
         )}
+        {data.catalogue && data.current.length === 0 && (
+          <div className="brand-catalogue-empty">
+            <h3>The current range is available on request.</h3>
+            <p>This catalogue has been published. Item-level entries are still being prepared, so ask the team for the current {brandName} collection, colours, finishes, formats and technical documents.</p>
+            <Link className="button button-dark" href={`/requirement-builder/?${new URLSearchParams({ material: "Porcelain / sintered stone", stone: brandName, notes: `Please send the current ${brandName} catalogue range, colours, finishes, formats and technical documents.` }).toString()}`}>Request the current range <span aria-hidden="true">↗</span></Link>
+          </div>
+        )}
         {data.current.length > 0 && (
           <div className="brand-catalogue-current-items">
             <div className="section-intro"><div><p className="eyebrow">From the uploaded catalogue</p><h2>Current items.</h2></div><p>{data.current.length} item{data.current.length === 1 ? "" : "s"} from the latest manufacturer catalogue. Open a known collection page or ask the team about a newly added item.</p></div>

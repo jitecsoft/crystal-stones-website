@@ -57,10 +57,46 @@ function aiModelCandidates() {
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean);
+  // The full "flash" models frequently return 503 during demand spikes while
+  // the lite variants keep answering, so try the lite models first. They still
+  // accept images and return strict JSON.
   const defaults = primary.startsWith("gemini")
-    ? ["gemini-flash-latest", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.5-flash"]
+    ? ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"]
     : [];
   return [primary, ...configured, ...defaults.filter((model) => model !== primary)].filter((model, index, list) => list.indexOf(model) === index);
+}
+
+export type AiProbe = { ok: boolean; model?: string; error?: string };
+
+/**
+ * Team-only diagnostic: ask the configured provider for a one-word reply so
+ * the admin screen can distinguish "no key", "key rejected" and "model busy"
+ * without exposing the key. Uses the same model order as the real request.
+ */
+export async function probeAi(): Promise<AiProbe> {
+  if (!aiConfigured()) return { ok: false, error: "AI_API_KEY is not set on the server." };
+  let lastError = "";
+  for (const model of aiModelCandidates().slice(0, 3)) {
+    try {
+      const response = await fetch(`${aiBaseUrl()}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY}` },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: "Reply with the single word OK." }],
+          temperature: 0,
+          max_tokens: 5
+        }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (response.ok) return { ok: true, model };
+      lastError = `${model}: HTTP ${response.status} ${(await response.text()).slice(0, 160)}`;
+      if (response.status === 401 || response.status === 403) break;
+    } catch (cause) {
+      lastError = `${model}: ${cause instanceof Error ? cause.message : "network error"}`;
+    }
+  }
+  return { ok: false, error: lastError || "No model answered." };
 }
 
 const USER_AGENT = "CrystalStonesCatalogue/1.0 (admin catalogue assistant)";
@@ -220,7 +256,7 @@ async function callModel(imageDataUrl: string | null, prompt: string, mode: "med
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY}` },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(45000)
+    signal: AbortSignal.timeout(20000)
   });
 
   // Ask for strict JSON first, then fall back for providers that do not
@@ -234,8 +270,13 @@ async function callModel(imageDataUrl: string | null, prompt: string, mode: "med
 
   let lastStatus = 0;
   let lastDetail = "";
+  // Bound the whole attempt so a struggling provider cannot keep the admin
+  // request open across every model and payload variant.
+  const deadline = Date.now() + 35_000;
   for (const model of aiModelCandidates()) {
+    if (Date.now() > deadline) break;
     for (const attempt of attempts) {
+      if (Date.now() > deadline) break;
       const response = await send({ ...attempt, model });
       if (response.ok) {
         const data = await response.json();
@@ -350,13 +391,15 @@ export async function detectStoneRegion(imageDataUrl: string): Promise<StoneRegi
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY}` },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(30000)
+    // Uploads call this on the request path. A slow or busy provider must not
+    // hold the upload open, so keep each probe short and try only two models.
+    signal: AbortSignal.timeout(7000)
   });
   const attempts: Record<string, unknown>[] = [
     { response_format: { type: "json_object" } },
     {}
   ];
-  for (const model of aiModelCandidates()) {
+  for (const model of aiModelCandidates().slice(0, 2)) {
     for (const attempt of attempts) {
       try {
         const response = await send({

@@ -3,7 +3,7 @@ import { ArchitecturalSurfacesPage } from "@/components/ArchitecturalSurfaces";
 
 export const metadata: Metadata = {
   title: "Architectural Surface Brands",
-  description: "Explore Neolith, Dekton, Laminam and Stonelam brand references for architectural surfaces. Confirm current collection coverage, technical details and availability for each project.",
+  description: "Filter architectural surface brands by country, colour, thickness and slab size. Explore Neolith, Dekton, Laminam, Silestone and Stonelam references; confirm collection and availability for each project.",
   alternates: { canonical: "/shop/sintered-stone/" },
 };
 

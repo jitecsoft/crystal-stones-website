@@ -122,7 +122,7 @@ export function HomePage() {
           </div>
           <Link className="family-banner" href="/shop/sintered-stone/">
             <span className="family-banner__index">05 / ENGINEERED SURFACES</span>
-            <span className="family-banner__copy"><strong>Architectural surface brands</strong><small>Techlam · Dekton · Laminam · Stonelam</small></span>
+            <span className="family-banner__copy"><strong>Architectural surface brands</strong><small>Techlam · Dekton · Silestone · Laminam · Stonelam</small></span>
             <span className="family-banner__arrow" aria-hidden="true">↗</span>
           </Link>
           <p className="catalogue-disclosure">Images are illustrative references, not representations of current stock. Confirm lot identity, origin, image rights and availability before specification.</p>

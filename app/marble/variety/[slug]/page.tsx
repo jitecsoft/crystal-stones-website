@@ -55,7 +55,7 @@ export default async function MarbleVarietyPage({ params }: Props) {
     <section className="variety-detail">
       <div className="breadcrumb"><Link href="/">Home</Link> / <Link href="/marble/">Imported natural marble</Link> / {item.name}</div>
       <div className="variety-detail__grid">
-        <PublishedMediaGallery contentType="marble_variety" slug={item.slug} fallbackSrc={item.image.src} fallbackAlt={item.image.alt} fallbackNote={item.image.usage} className="variety-detail__visual" />
+        <PublishedMediaGallery contentType="marble_variety" slug={item.slug} fallbackSrc={item.image.src} fallbackAlt={item.image.alt} fallbackNote={`${item.image.usage} · ${item.image.attribution}`} className="variety-detail__visual" />
         <div className="variety-detail__copy">
           <p className="eyebrow">Imported marble · Variety reference</p>
           <h1>{item.name}</h1>

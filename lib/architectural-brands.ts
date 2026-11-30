@@ -19,6 +19,8 @@ export type ArchitecturalBrand = {
     alt: string;
   };
   collections?: ArchitecturalBrandCollection[];
+  /** Public manufacturer collection names used for discovery on Cosentino-brand pages. */
+  directions?: { name: string; note: string }[];
 };
 
 /** Brand and category references only. This list does not assert a Crystal Stones authorization or current supply relationship. */
@@ -46,9 +48,36 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     applications: ["Kitchen countertop", "Bathroom / vanity", "Flooring", "Wall cladding / feature wall", "Facade / exterior", "Furniture / bespoke work"],
     href: "/architectural-surfaces/brands/dekton/",
     sourceChecked: "2026-11-04",
+    directions: [
+      { name: "Nomak", note: "Visual continuity. Design that lasts." },
+      { name: "Amazonik", note: "Wood-effect character without wood." },
+      { name: "Nara", note: "A serene beige with a silky finish." },
+      { name: "Ukiyo", note: "The inner texture." },
+      { name: "Artik Nodes", note: "Depth from within." },
+    ],
     image: {
       src: "/images/catalogue/architectural-surfaces/dekton.webp",
       alt: "Illustrative architectural surface application for a contemporary interior",
+    },
+  },
+  {
+    slug: "silestone",
+    name: "Silestone",
+    producer: "Cosentino",
+    category: "Quartz mineral surfaces",
+    summary: "Silestone is Cosentino's mineral surface brand for kitchens, bathrooms and interiors. Its current collections, finishes, slab formats and regional availability are confirmed against the manufacturer's product information and the specific project.",
+    applications: ["Kitchen countertop", "Bathroom / vanity", "Wall cladding / feature wall", "Flooring", "Furniture / bespoke work"],
+    href: "/architectural-surfaces/brands/silestone/",
+    sourceChecked: "2026-11-29",
+    directions: [
+      { name: "Suma", note: "The charm of the essentials." },
+      { name: "Urban Crush", note: "Designed for lovers of urban style." },
+      { name: "Le Chic", note: "Veined patterns, reborn." },
+      { name: "Taj Mahal", note: "A pale classic direction." },
+    ],
+    image: {
+      src: "/images/catalogue/materials/pexels-porcelain-application.webp",
+      alt: "Illustrative pale interior with a veined stone surface",
     },
   },
   {
@@ -93,7 +122,9 @@ export const architecturalBrands: ArchitecturalBrand[] = [
       alt: "Manufacturer catalogue render of Techlam sintered stone surfaces in a contemporary showroom",
     },
     collections: [
-      { name: "Pure", colours: ["Ice", "Neu", "Bone", "Antracita", "Coal", "Black"], image: "/images/catalogue/architectural-surfaces/techlam/collections/pure.webp" },
+      // The old pure.webp asset was a photograph of a building exterior, not a
+      // light surface slab. Fall back to the neutral Techlam showroom image.
+      { name: "Pure", colours: ["Ice", "Neu", "Bone", "Antracita", "Coal", "Black"] },
       { name: "Blaze", colours: ["Snow", "Dark"], image: "/images/catalogue/architectural-surfaces/techlam/collections/blaze.webp" },
       { name: "Avilea", colours: ["Ivory", "Grey", "Ocre"], image: "/images/catalogue/architectural-surfaces/techlam/collections/avilea.webp" },
       { name: "Hydra", colours: ["Argen", "Beige"], image: "/images/catalogue/architectural-surfaces/techlam/collections/hydra.webp" },

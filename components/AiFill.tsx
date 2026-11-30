@@ -40,19 +40,18 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
       setStatus(result.note || "Details filled in. Review them before saving.");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "The assistant could not fill the details.";
-      if (/not configured/i.test(message)) setStatus(await unconfiguredDetail(message));
-      else setStatus(message);
+      setStatus(await diagnose(message));
     } finally {
       setBusy(false);
     }
   }
 
-  /** When the provider is not configured, ask the server what it actually
-   *  sees so the team can tell a missing variable from a restart that is
-   *  still pending. No secret values are returned. */
-  async function unconfiguredDetail(message: string) {
+  /** Ask the server what it actually sees and whether the provider answers
+   *  right now, so the team can tell a missing variable, a rejected key and a
+   *  busy model apart. No secret values are returned. */
+  async function diagnose(message: string) {
     try {
-      const response = await fetch("/api/admin/ai/status");
+      const response = await fetch("/api/admin/ai/status?probe=1");
       if (!response.ok) return message;
       const state = await response.json();
       const parts = [
@@ -60,7 +59,13 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
         state.baseUrlIsDefault ? "AI_BASE_URL not set (default OpenAI)" : `AI_BASE_URL visible (${state.baseUrl})`,
         state.modelIsDefault ? "AI_MODEL not set (default gpt-4o-mini)" : `AI_MODEL visible (${state.model})`
       ];
-      return `${message} This server currently reports: ${parts.join(" · ")}. If the variables are already saved in the hosting panel, restart the application so the running process picks them up.`;
+      const probe = state.probe as { ok?: boolean; model?: string; error?: string } | null;
+      const provider = !probe
+        ? ""
+        : probe.ok
+          ? `Provider check: ${probe.model} answered just now, so this looks temporary — try again.`
+          : `Provider check failed: ${probe.error ?? "no model answered"}.`;
+      return `${message} ${provider} Server reports: ${parts.join(" · ")}. If the variables were just saved in the hosting panel, restart the application so the running process picks them up.`;
     } catch {
       return message;
     }

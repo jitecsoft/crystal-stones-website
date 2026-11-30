@@ -6,7 +6,8 @@ A Next.js App Router rebuild for the Crystal Stones website, including:
 - Premium, responsive visual system
 - Material catalogue with search and family/colour filters
 - Dedicated Neolith journey and a multi-brand architectural-surface hub
-- Brand reference pages for Dekton, Laminam, Stonelam, Techlam and SapienStone, each collection with its own detail page
+- Brand reference pages for Dekton, Laminam, Stonelam, Techlam, Silestone and SapienStone, each collection with its own detail page
+- Editorial, image-led Dekton and Silestone pages with Cosentino-inspired application tiles, catalogue-direction references, colour swatches and a persistent enquiry control
 - Imported-marble origin collections and variety detail routes with search, filters and shortlist comparison
 - Material detail templates
 - Preserved known route examples: `/`, `/about/`, `/all-materials/`, `/granite/`
@@ -81,8 +82,9 @@ Without these settings, the endpoint deliberately returns a clear 503 message ra
 
 - `lib/materials.ts`: demo material data; replace with the audited catalogue.
 - `lib/architectural-brands.ts`: manufacturer names, material categories and manufacturer references. The list does not assert a Crystal Stones authorization or current supply relationship.
+- `lib/architectural-brand-index.ts` and `components/BrandFilterPanel.tsx`: country-wise brand index and top-of-page filter panel on `/shop/sintered-stone/` (country, colour direction, thickness, slab size; brand list collapsed by default). Italy and Spain are grouped by manufacturer origin; India is grouped by the Indian manufacturer or operator listed for each brand, not by brand country of origin. Specs are populated only where already recorded on the site; everything else stays on "Confirm on enquiry". The brands added from the reference table do not have dedicated detail pages.
 - `lib/imported-marble.ts`: local source of truth for imported-marble varieties and origin pages. Add varieties here; set origin/family verification and evidence per variety before treating a trade name as a verified fact. There is no CMS/admin backend connected yet.
-- Imported-marble image assets are illustrative development visuals, not product or slab photography. Replace them with approved, attributed material images before publishing.
+- Imported-marble image assets are illustrative development visuals, not product or slab photography, except named-stone reference photographs credited in `lib/imported-marble.ts` (`Wikimedia Commons` attribution shown in the image note). Origin heroes for Italy, Turkey, Spain, Greece and Portugal use a named stone from that country; other varieties still use colour-matched illustrations. Replace all references with approved, lot-specific photography before publishing.
 - `components/RequirementBuilder.tsx`: multi-step guided requirement form.
 - `app/api/enquiries/route.ts`: validated email submission endpoint.
 - `app/sitemap.ts`: sitemap generated from the routes/material data.
@@ -104,6 +106,8 @@ The invitation-only team workspace is available at `/admin`. Without Supabase co
 
 - Upload accepts JPEG, PNG, WebP and AVIF up to 15 MB each. The server checks decoded format and pixel limits, retains the original in private storage, and creates thumbnail/card/detail WebP derivatives with orientation applied and derivative metadata stripped.
 - Metadata and catalogue association are captured at upload and can be corrected later by an editor. Failed derivatives can be retried from the original when it remains in private storage. Uploaded items remain private in `review_needed`; an editor or administrator must approve and publish them. Published image derivatives are copied to a separate public bucket and appear on associated imported-marble variety and material detail pages. Brand associations are stored but are not yet rendered on brand pages.
+- Manufacturer catalogue PDFs are limited to 100 MB in `lib/catalogue-limits.ts` and the upload API. The Supabase `brand-catalogues` bucket still has its original 50 MB ceiling until `supabase/migrations/20261129000000_raise_brand_catalogue_pdf_limit.sql` is applied to the project; apply it before uploading PDFs over 50 MB.
+- A published PDF is private and never rendered on the public site. The public brand page shows the catalogue note plus item cards from `brand_catalogue_items`. Enter items in "Current items" when uploading, or use "Add current items" on the active catalogue in `/admin/catalogues` afterwards. "Extract from PDF" reads the uploaded PDF's text layer with `unpdf` and fills the review box with candidate lines; nothing is published until an editor confirms. With no items, the page shows a "request the current range" prompt instead.
 - There is no AI provider configured by default. SEO fields are manual and require editorial verification. No existing approved content is overwritten.
 - The catalogue assistant ("Fill with AI") is optional and off until an AI provider is configured. See **Catalogue assistant** below.
 - This feature does not provision Supabase, apply migrations, send invitations, or deploy. Database-backed operation cannot be verified until a dedicated project is configured.
@@ -125,7 +129,7 @@ Configure it with environment variables (any OpenAI-compatible chat API that acc
 - `AI_MODEL` — defaults to `gpt-4o-mini`
 - `AI_MODEL_FALLBACKS` — optional, comma separated; tried in order when the primary model is busy (Gemini returns 503/429 during demand spikes)
 
-Gemini preset: `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `AI_MODEL=gemini-3.6-flash`, with the `AIza…` key from https://aistudio.google.com/apikey. (`gemini-2.5-flash` is no longer available to new Google accounts. `gemini-3.6-flash` is the main model; `AI_MODEL_FALLBACKS` lists the alternates tried when Gemini is under load.)
+Gemini preset: `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `AI_MODEL=gemini-3.5-flash-lite`, with the key from https://aistudio.google.com/apikey (newer keys start with `AQ.`, older ones with `AIza`). The full `gemini-3.x-flash` models regularly return `503` during demand spikes even when the key is valid, so the lite models are the primary choice; `AI_MODEL_FALLBACKS` lists the alternates tried when a model is busy. `gemini-2.5-flash` is no longer available to new Google accounts.
 
 Never put the provider key in a `NEXT_PUBLIC_` variable.
 

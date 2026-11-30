@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { architecturalBrands, brandCollectionSlug, type ArchitecturalBrand } from "@/lib/architectural-brands";
 import { JsonLd } from "@/components/JsonLd";
+import { BrandFilterPanel } from "@/components/BrandFilterPanel";
 import { BrandCataloguePanel } from "@/components/BrandCataloguePanel";
 import { siteUrl } from "@/lib/site";
 
@@ -22,6 +23,8 @@ export function ArchitecturalSurfacesPage() {
       <p>Explore distinct brand and material directions alongside natural stone. Confirm the current collection, specification, supply relationship and availability before you make a project decision.</p>
       <div className="hero-actions"><Link className="button button-dark" href="/neolith/">Explore Neolith <span aria-hidden="true">↗</span></Link><Link className="button button-outline" href="/marble/">Discover imported marble <span aria-hidden="true">↗</span></Link></div>
     </section>
+
+    <BrandFilterPanel />
 
     <section className="brand-library" aria-labelledby="brand-library-title">
       <div className="section-shell">

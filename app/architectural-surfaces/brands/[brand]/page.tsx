@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchitecturalBrandPage } from "@/components/ArchitecturalSurfaces";
+import { CosentinoBrandPage } from "@/components/CosentinoBrandPage";
 import { architecturalBrands, getArchitecturalBrand } from "@/lib/architectural-brands";
 
 type Props = { params: Promise<{ brand: string }> };
@@ -25,5 +26,6 @@ export default async function BrandPage({ params }: Props) {
   const { brand: slug } = await params;
   const brand = getArchitecturalBrand(slug);
   if (!brand || brand.slug === "neolith") notFound();
+  if (["dekton", "silestone"].includes(brand.slug)) return <CosentinoBrandPage brand={brand} />;
   return <ArchitecturalBrandPage brand={brand} />;
 }

@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
+import { prepareImageForUpload } from "@/lib/media/client-image";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const MAX_BYTES = 16 * 1024 * 1024;
 
 function sizeLabel(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
@@ -13,7 +13,6 @@ function sizeLabel(bytes: number) {
 
 function validate(file: File) {
   if (!ACCEPT.includes(file.type)) return `${file.name}: use a JPG, PNG, WebP or AVIF image.`;
-  if (file.size > MAX_BYTES) return `${file.name}: file is larger than the 16 MB limit.`;
   return null;
 }
 
@@ -24,8 +23,9 @@ function validate(file: File) {
 export async function uploadProductPhoto(file: File, slug: string, title: string): Promise<string> {
   const problem = validate(file);
   if (problem) throw new Error(problem);
+  const prepared = await prepareImageForUpload(file);
   const data = new FormData();
-  data.append("file", file);
+  data.append("file", prepared);
   data.append("contentType", "product");
   data.append("entitySlug", slug);
   if (title) data.append("title", title);
@@ -60,8 +60,9 @@ export async function uploadProductPhoto(file: File, slug: string, title: string
 export async function uploadRawBlockPhoto(file: File, slug: string, name: string): Promise<string> {
   const problem = validate(file);
   if (problem) throw new Error(problem);
+  const prepared = await prepareImageForUpload(file);
   const data = new FormData();
-  data.append("file", file);
+  data.append("file", prepared);
   data.append("contentType", "application");
   data.append("entitySlug", slug);
   data.append("placement", "raw_block");
