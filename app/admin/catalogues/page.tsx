@@ -16,7 +16,7 @@ export default async function CataloguesPage() {
       <header className="admin-topbar"><Link href="/admin" className="admin-wordmark">CRYSTAL STONES <span>CATALOGUE OPERATIONS</span></Link><div><span className="admin-role">{role.replace("_", " ")}</span><SignOutButton /></div></header>
       <nav className="admin-nav" aria-label="Media workspace"><Link href="/admin/library">Image Library</Link><Link href="/admin/products">Products</Link><Link aria-current="page" href="/admin/catalogues">Catalogues</Link></nav>
       <main className="admin-main">
-        <div className="admin-heading"><div><p className="eyebrow">Manufacturer documents</p><h1>Brand catalogues</h1><p>Upload an updated PDF to replace the active catalogue. The previous version and its items stay in the archive as discontinued.</p></div></div>
+        <div className="admin-heading"><div><p className="eyebrow">Manufacturer documents</p><h1>Brand catalogues</h1><p>Upload an updated PDF to replace the active catalogue. The PDF stays private; the public brand page shows the item cards you add. Use “Extract from PDF” when the PDF has selectable text, then review the list before adding it. The previous version and its items stay in the archive as discontinued.</p></div></div>
         <CatalogueManager initial={(data ?? []) as { id: string; brand_slug: string; version_label: string; status: string; published_at: string; pdf_path: string }[]} />
       </main>
     </div>

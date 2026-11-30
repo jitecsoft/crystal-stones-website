@@ -73,7 +73,7 @@ export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
             {row.status === "active" && <CatalogueItemsEditor catalogueId={row.id} />}
           </li>)}
         </ul> : <p>No catalogues uploaded yet.</p>}
-        <p className="note">Apply the SQL migrations <code>20261128000000_brand_catalogues.sql</code> and <code>20261128210000_private_brand_catalogues.sql</code> in Supabase before uploading. PDFs are private; only the item cards appear on the public brand page.</p>
+        <p className="note">PDFs stay private. The public brand page shows only the item cards you add to the active catalogue — the uploaded PDF itself is never published. If the page reports that catalogue storage is unavailable, ask your developer to finish the one-time setup.</p>
       </div>
     </div>
   );
