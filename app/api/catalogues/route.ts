@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       catalogue: catalogue ? { ...catalogue } : null,
       current: items.filter((item) => item.status === "current"),
       discontinued: items.filter((item) => item.status === "discontinued"),
-    }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });
+    }, { headers: { "Cache-Control": "public, max-age=10, stale-while-revalidate=60" } });
   } catch {
     return NextResponse.json({ catalogue: null, current: [], discontinued: [] });
   }
