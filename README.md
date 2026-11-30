@@ -20,9 +20,26 @@ A Next.js App Router rebuild for the Crystal Stones website, including:
 
 ## Important status
 
-This is a **local rebuild, not a production migration or live deployment**. It has not been connected to the current WordPress database, hosting account, email provider, CRM, analytics, or a verified current material inventory. Demo material cards and images are illustrative; brand pages are manufacturer references and do not claim Crystal Stones authorization, current stock or supply terms.
+The Next.js rebuild is deployed at https://crystalstones.co.in on Hostinger. The old WordPress content has not been imported, and the site has not been connected to a verified current material inventory. Demo material cards and images are illustrative; brand pages are manufacturer references and do not claim Crystal Stones authorization, current stock or supply terms.
 
-The only old URL examples included so far are those already identified: `/`, `/about/`, `/all-materials/`, and `/granite/`. A full crawl and Search Console export are required before creating the final redirect map. No production changes have been made.
+The only old URL examples included so far are those already identified: `/`, `/about/`, `/all-materials/`, and `/granite/`. A full crawl and Search Console export are required before creating the final redirect map.
+
+## Deploying to Hostinger
+
+Hostinger does **not** serve a new commit until its Node.js app rebuilds. After pushing to `main`:
+
+1. Open hPanel → the Node.js application for `crystalstones.co.in`.
+2. Run **Deploy / Pull latest** (or wait for the Git auto-deploy job) and watch the build log.
+3. Confirm the deployment picked up the new commit before testing the site.
+
+Environment variables the running app needs:
+
+- `NEXT_PUBLIC_SITE_URL=https://crystalstones.co.in`
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the Crystal Stones project
+- `AI_API_KEY`, `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `AI_MODEL=gemini-3.5-flash-lite`, and the fallback list from `.env.example` for “Fill with AI”
+- `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` for enquiry email delivery
+
+Restart the app after changing environment variables so the running process picks them up.
 
 ## Run locally
 
