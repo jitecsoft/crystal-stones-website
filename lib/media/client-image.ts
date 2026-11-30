@@ -71,8 +71,12 @@ export async function prepareImageForUpload(file: File): Promise<File> {
 
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
     if (!blob || blob.size >= file.size) return file;
-    const name = `${file.name.replace(/\.[^.]+$/, "")}.webp`;
-    return new File([blob], name, { type: "image/webp", lastModified: file.lastModified });
+    // Some browsers ignore the requested WebP type and return PNG. Keep the
+    // real type so the server's content-type check still passes.
+    const type = blob.type || "image/webp";
+    const extension = type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : "webp";
+    const name = `${file.name.replace(/\.[^.]+$/, "")}.${extension}`;
+    return new File([blob], name, { type, lastModified: file.lastModified });
   } catch {
     return file;
   } finally {
