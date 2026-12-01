@@ -1,4 +1,5 @@
 import { categorySubfamilies, productCategories } from "../products/categories";
+import dns from "node:dns";
 
 /**
  * Catalogue assistant for the admin team.
@@ -12,6 +13,15 @@ import { categorySubfamilies, productCategories } from "../products/categories";
  * certifications, prices, quarry names or availability — unknown facts are
  * left empty and confirmed on enquiry.
  */
+
+// Some hosting containers advertise IPv6 but have no working route for it.
+// Google's API then hangs on connect until the request is aborted. Preferring
+// IPv4 first avoids that without affecting hosts where IPv6 works.
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  // Older Node versions ignore this; the request timeouts still apply.
+}
 
 export type AiFields = {
   title?: string;
