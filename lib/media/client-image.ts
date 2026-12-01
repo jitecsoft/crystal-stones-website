@@ -83,3 +83,49 @@ export async function prepareImageForUpload(file: File): Promise<File> {
     source?.close?.();
   }
 }
+
+/**
+ * A small copy of a photograph for the catalogue assistant.
+ *
+ * The assistant request travels as JSON, so sending the original file as
+ * base64 can make the body several megabytes. Some hosts stall or reject
+ * bodies that size, which left the "Fill with AI" button spinning. A
+ * screen-sized JPEG (roughly 50–250 KB) is plenty for the description and
+ * keeps the request small and fast.
+ */
+export async function prepareImageForAi(file: File, maxEdge = 1024): Promise<string | null> {
+  if (typeof document === "undefined" || !file.type.startsWith("image/")) return null;
+  let source: Decoded | null = null;
+  try {
+    source = await decode(file);
+    const scale = Math.min(1, maxEdge / Math.max(source.width, source.height));
+    const width = Math.max(1, Math.round(source.width * scale));
+    const height = Math.max(1, Math.round(source.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    // JPEG has no transparency; flatten on white so stone edges stay clean.
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    source.draw(context, width, height);
+    source.close?.();
+    source = null;
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    if (!blob) return null;
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  } finally {
+    source?.close?.();
+  }
+}

@@ -76,7 +76,7 @@ export type AiProbe = { ok: boolean; model?: string; error?: string };
 export async function probeAi(): Promise<AiProbe> {
   if (!aiConfigured()) return { ok: false, error: "AI_API_KEY is not set on the server." };
   let lastError = "";
-  for (const model of aiModelCandidates().slice(0, 3)) {
+  for (const model of aiModelCandidates().slice(0, 2)) {
     try {
       const response = await fetch(`${aiBaseUrl()}/chat/completions`, {
         method: "POST",
@@ -87,7 +87,7 @@ export async function probeAi(): Promise<AiProbe> {
           temperature: 0,
           max_tokens: 5
         }),
-        signal: AbortSignal.timeout(8000)
+        signal: AbortSignal.timeout(5000)
       });
       if (response.ok) return { ok: true, model };
       lastError = `${model}: HTTP ${response.status} ${(await response.text()).slice(0, 160)}`;
@@ -120,7 +120,7 @@ function identifyingTokens(query: string) {
 async function fetchWikipedia(query: string): Promise<{ text: string; sources: string[] }> {
   try {
     const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&format=json&origin=*`;
-    const response = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(5000) });
+    const response = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(3500) });
     if (!response.ok) return { text: "", sources: [] };
     const data = await response.json();
     const tokens = identifyingTokens(query);
@@ -135,7 +135,7 @@ async function fetchWikipedia(query: string): Promise<{ text: string; sources: s
     try {
       const titles = hits.map((hit: { title: string }) => hit.title).join("|");
       const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles=${encodeURIComponent(titles)}`;
-      const extractResponse = await fetch(extractUrl, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(5000) });
+      const extractResponse = await fetch(extractUrl, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(3500) });
       if (extractResponse.ok) {
         const pages = (await extractResponse.json())?.query?.pages ?? {};
         extract = Object.values(pages as Record<string, { extract?: string }>)
@@ -158,7 +158,7 @@ async function fetchWebResults(query: string): Promise<{ text: string; sources: 
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": USER_AGENT },
       body: new URLSearchParams({ q: query }).toString(),
-      signal: AbortSignal.timeout(6000)
+      signal: AbortSignal.timeout(3500)
     });
     if (!response.ok) return { text: "", sources: [] };
     const html = await response.text();
@@ -256,7 +256,7 @@ async function callModel(imageDataUrl: string | null, prompt: string, mode: "med
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY}` },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(20000)
+    signal: AbortSignal.timeout(8000)
   });
 
   // Ask for strict JSON first, then fall back for providers that do not
@@ -270,14 +270,23 @@ async function callModel(imageDataUrl: string | null, prompt: string, mode: "med
 
   let lastStatus = 0;
   let lastDetail = "";
-  // Bound the whole attempt so a struggling provider cannot keep the admin
-  // request open across every model and payload variant.
-  const deadline = Date.now() + 35_000;
-  for (const model of aiModelCandidates()) {
-    if (Date.now() > deadline) break;
+  let sawNetworkError = false;
+  // Bound the whole attempt so a struggling provider or a hosting network that
+  // cannot reach it fails quickly instead of leaving the admin button spinning.
+  const deadline = Date.now() + 12_000;
+  for (const model of aiModelCandidates().slice(0, 3)) {
     for (const attempt of attempts) {
       if (Date.now() > deadline) break;
-      const response = await send({ ...attempt, model });
+      let response: Response;
+      try {
+        response = await send({ ...attempt, model });
+      } catch (cause) {
+        // Timeout or network failure: another payload variant will not help,
+        // so move straight to the next model.
+        sawNetworkError = true;
+        lastDetail = cause instanceof Error ? cause.message : "network error";
+        break;
+      }
       if (response.ok) {
         const data = await response.json();
         const raw = data?.choices?.[0]?.message?.content;
@@ -295,8 +304,13 @@ async function callModel(imageDataUrl: string | null, prompt: string, mode: "med
         throw new Error(`The AI provider returned an error (${lastStatus}). ${lastDetail.slice(0, 200)}`);
       }
     }
+    if (Date.now() > deadline) break;
   }
-  throw new Error(`The AI provider is busy or the model is unavailable (${lastStatus}). ${lastDetail.slice(0, 200)}`);
+  const detail = lastDetail.slice(0, 160);
+  if (sawNetworkError && !lastStatus) {
+    throw new Error(`The assistant could not reach its provider from the server. ${detail || "No response was returned."}`);
+  }
+  throw new Error(`The AI provider is busy or the model is unavailable (${lastStatus}). ${detail}`);
 }
 
 function extractJson(text: string): Record<string, unknown> {
@@ -393,7 +407,7 @@ export async function detectStoneRegion(imageDataUrl: string): Promise<StoneRegi
     body: JSON.stringify(payload),
     // Uploads call this on the request path. A slow or busy provider must not
     // hold the upload open, so keep each probe short and try only two models.
-    signal: AbortSignal.timeout(7000)
+    signal: AbortSignal.timeout(5000)
   });
   const attempts: Record<string, unknown>[] = [
     { response_format: { type: "json_object" } },

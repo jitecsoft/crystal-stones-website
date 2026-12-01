@@ -27,11 +27,16 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
     setBusy(true);
     setStatus("");
     setSources([]);
+    // A backstop for a stalled hosting proxy: stop the spinner even when no
+    // response ever arrives.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
     try {
       const response = await fetch("/api/admin/ai/metadata", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assetId, imageUrl, name, description, hint, mode })
+        body: JSON.stringify({ assetId, imageUrl, name, description, hint, mode }),
+        signal: controller.signal
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "The assistant could not fill the details.");
@@ -39,9 +44,13 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
       setSources(result.sources ?? []);
       setStatus(result.note || "Details filled in. Review them before saving.");
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "The assistant could not fill the details.";
+      const aborted = cause instanceof DOMException && cause.name === "AbortError";
+      const message = aborted
+        ? "The assistant did not answer within 30 seconds."
+        : cause instanceof Error ? cause.message : "The assistant could not fill the details.";
       setStatus(await diagnose(message));
     } finally {
+      clearTimeout(timer);
       setBusy(false);
     }
   }
@@ -51,7 +60,7 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
    *  busy model apart. No secret values are returned. */
   async function diagnose(message: string) {
     try {
-      const response = await fetch("/api/admin/ai/status?probe=1");
+      const response = await fetch("/api/admin/ai/status?probe=1", { signal: AbortSignal.timeout(12_000) });
       if (!response.ok) return message;
       const state = await response.json();
       const parts = [
@@ -65,7 +74,7 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
         : probe.ok
           ? `Provider check: ${probe.model} answered just now, so this looks temporary — try again.`
           : `Provider check failed: ${probe.error ?? "no model answered"}.`;
-      return `${message} ${provider} Server reports: ${parts.join(" · ")}. If the variables were just saved in the hosting panel, restart the application so the running process picks them up.`;
+      return `${message} ${provider} Technical check: ${parts.join(" · ")}. If the variables were just saved in the hosting panel, restart the application so the running process picks them up.`;
     } catch {
       return message;
     }
