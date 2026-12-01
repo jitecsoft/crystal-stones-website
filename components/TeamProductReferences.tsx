@@ -1,6 +1,6 @@
 import { LiveTeamProductReferences, type ProductCard } from "@/components/LiveTeamProductReferences";
 import {
-  categoryFallbackImages,
+  fallbackCoverForProduct,
   getProductCover,
   getPublishedProductsByCategory,
   productCategoryLabel,
@@ -32,14 +32,15 @@ export async function TeamProductReferences({
   const products = groups.flat().slice(0, limit);
   const cards: ProductCard[] = await Promise.all(products.map(async (product) => {
     const cover = await getProductCover(product);
+    const fallback = fallbackCoverForProduct(product);
     return {
       id: product.id,
       name: product.name,
       summary: product.summary,
       meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
-      image: cover?.url ?? categoryFallbackImages[product.category as keyof typeof categoryFallbackImages] ?? "/images/marble-sourcing.webp",
-      imageAlt: cover?.alt ?? `${product.name} illustrative reference`,
-      imageNote: cover?.note ?? "Illustrative category reference",
+      image: cover?.url ?? fallback.url,
+      imageAlt: cover?.alt ?? fallback.alt,
+      imageNote: cover?.note ?? fallback.note,
       href: `/material/${product.slug}/`,
     };
   }));

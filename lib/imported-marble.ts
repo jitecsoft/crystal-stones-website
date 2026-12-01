@@ -229,17 +229,17 @@ const varietyImageOverrides: Record<string, MarbleImage> = {
 
 function marbleImageFor(colours: string[], name: string): MarbleImage {
   const search = name.toLowerCase();
-  if (/viola|lilac|rosa|pink/.test(search)) return marbleImages.pink;
+  if (/viola|lilac|rosa|pink|rosso|rojo|red/.test(search)) return marbleImages.pink;
   if (/portoro|nero|marquina|dark|black/.test(search)) return marbleImages.dark;
-  if (/rosso|red|brown|marron|emperador/.test(search)) return marbleImages.brown;
-  if (/giallo|gold|beige|marfil|botticino|siena|crema/.test(search)) return marbleImages.beige;
+  if (/brown|marron|emperador/.test(search)) return marbleImages.brown;
+  if (/giallo|gold|beige|marfil|botticino|siena|crema|diana|ottoman/.test(search)) return marbleImages.beige;
   if (/grigio|grey|gray|bardiglio|orobico|tundra|cloud/.test(search)) return marbleImages.grey;
   if (/carrara|statuario|white|thassos|lasa|afyon|mugla|marmara/.test(search)) return marbleImages.white;
 
   const colourSearch = colours.join(" ").toLowerCase();
-  if (/lilac|pink/.test(colourSearch)) return marbleImages.pink;
+  if (/lilac|pink|red|rose/.test(colourSearch)) return marbleImages.pink;
   if (/black/.test(colourSearch)) return marbleImages.dark;
-  if (/red|brown/.test(colourSearch)) return marbleImages.brown;
+  if (/brown/.test(colourSearch)) return marbleImages.brown;
   if (/beige|ivory/.test(colourSearch)) return marbleImages.beige;
   if (/grey|blue/.test(colourSearch)) return marbleImages.grey;
   return marbleImages.white;

@@ -180,6 +180,46 @@ export function applicationImageForProduct(product: Pick<CatalogueProduct, "name
   ceramic: "/images/catalogue/materials/pexels-porcelain-application.webp"
 };
 
+/**
+ * Onyx runs across several very different colour directions, so one amber
+ * texture cannot stand in for every product. White onyx must never be shown as
+ * amber, and a Rainbow Onyx must not reuse the flat orange image used for a
+ * vivid orange stone such as Diamante Arancio.
+ */
+const onyxReferences: Record<"white" | "amber" | "orange" | "pink-red", { url: string; label: string }> = {
+  white: { url: "/images/catalogue/imported-marble/pexels-white-marble.webp", label: "white onyx" },
+  amber: { url: "/images/catalogue/natural-stone-families/onyx-amber.webp", label: "amber and honey onyx" },
+  orange: { url: "/images/catalogue/natural-stone-families/onyx.webp", label: "orange onyx" },
+  "pink-red": { url: "/images/catalogue/natural-stone-families/onyx-amber.webp", label: "pink, red and banded onyx" }
+};
+
+/** Colour-aware fallback cover for a product with no published photograph. */
+export function fallbackCoverForProduct(product: { name: string; category: string; subfamily?: string; colours?: string[] }): { url: string; alt: string; note: string } {
+  const category = product.category as ProductCategorySlug;
+  const fallback = categoryFallbackImages[category] ?? "/images/marble-sourcing.webp";
+  if (category !== "onyx") {
+    return {
+      url: fallback,
+      alt: `${product.name} illustrative reference`,
+      note: "Illustrative category reference — not the named slab"
+    };
+  }
+  // The product's own name carries the strongest colour signal ("Diamante
+  // Arancio" is orange even though its sub-family is amber), so read the name
+  // before the sub-family default.
+  const cue = [product.name, product.subfamily ?? "", ...(product.colours ?? [])].join(" ").toLowerCase();
+  const reference =
+    /arancio|orange|mandarin|coral|tangerine|apricot/.test(cue) ? onyxReferences.orange
+      : /rainbow|multicolour|multi-colour|pink|red|rose|rosso|rojo/.test(cue) ? onyxReferences["pink-red"]
+        : /white|bianco|bright|pearl|ivory|snow|alabaster|cloud/.test(cue) ? onyxReferences.white
+          : onyxReferences.amber;
+  return {
+    url: reference.url,
+    alt: `${product.name} illustrative ${reference.label} reference`,
+    note: `Illustrative ${reference.label} reference — not the named slab`
+  };
+}
+
 export type CatalogueProduct = {
   id: string;
   slug: string;

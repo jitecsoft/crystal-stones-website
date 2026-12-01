@@ -8,8 +8,8 @@ import { isNaturalStoneCategory } from "@/lib/products/raw-blocks";
 import { materials } from "@/lib/materials";
 import {
   applicationImageForProduct,
-  categoryFallbackImages,
   categoryForFamily,
+  fallbackCoverForProduct,
   getPublishedProduct,
   getProductCover,
   getProductCoverUrl,
@@ -26,14 +26,14 @@ export function generateStaticParams() {
 }
 
 function productMetadata(product: CatalogueProduct, image?: string | null): Metadata {
-  const category = productCategory(product.category);
   const title = product.seo_title || product.name;
   const description = product.seo_description || product.summary || `${product.name} — ${productCategoryLabel(product.category)} reference from Crystal Stones.`;
+  const socialImage = image ?? fallbackCoverForProduct(product).url;
   return {
     title,
     description,
     alternates: { canonical: `/material/${product.slug}/` },
-    openGraph: { title, description, images: image ? [{ url: image, alt: product.name }] : category ? [{ url: categoryFallbackImages[category.slug], alt: `${productCategoryLabel(product.category)} reference image` }] : undefined },
+    openGraph: { title, description, images: [{ url: socialImage, alt: product.name }] },
   };
 }
 
@@ -147,12 +147,11 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
   }
   const product = await getPublishedProduct(slug);
   if (!product) notFound();
-  const category = productCategory(product.category);
-  const categoryLabel = productCategoryLabel(product.category);
+  const fallbackCover = fallbackCoverForProduct(product);
   const cover: CoverInfo = await getProductCover(product) ?? {
-    url: category ? categoryFallbackImages[category.slug] : "/images/marble-sourcing.webp",
-    alt: `${categoryLabel} illustrative reference`,
-    note: "Illustrative category reference · Published product photography appears here once the team attaches images",
+    url: fallbackCover.url,
+    alt: fallbackCover.alt,
+    note: `${fallbackCover.note} · Published product photography appears here once the team attaches images`,
     teamPhoto: false,
   };
   return <ProductDetails product={product} cover={cover} rawBlock={isNaturalStoneCategory(product.category) ? await getPublishedRawBlock(product.slug) : null} />;

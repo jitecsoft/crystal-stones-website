@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
 import { LiveFamilyReferences } from "@/components/LiveFamilyReferences";
-import { categoryFallbackImages, categoryForFamily, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
+import { fallbackCoverForProduct, categoryForFamily, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
 
 export type FamilyFact = { label: string; value: string };
 export type FamilyNote = { number: string; title: string; copy: string };
@@ -33,14 +33,15 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
   const products = category ? await getPublishedProductsByCategory(category) : [];
   const productCards = await Promise.all(products.map(async (product) => {
     const cover = await getProductCover(product);
+    const fallback = fallbackCoverForProduct(product);
     return {
       id: product.id,
       name: product.name,
       summary: product.summary,
       meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
-      image: cover?.url ?? (category ? categoryFallbackImages[category] : "/images/marble-sourcing.webp"),
-      imageAlt: cover?.alt ?? `${product.name} illustrative reference`,
-      imageNote: cover?.note ?? "Illustrative category reference",
+      image: cover?.url ?? fallback.url,
+      imageAlt: cover?.alt ?? fallback.alt,
+      imageNote: cover?.note ?? fallback.note,
       href: `/material/${product.slug}/`,
     };
   }));
