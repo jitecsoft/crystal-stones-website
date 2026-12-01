@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { materials } from "@/lib/materials";
 import { LiveFamilyReferences } from "@/components/LiveFamilyReferences";
-import { fallbackCoverForProduct, categoryForFamily, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
+import { fallbackCoverForProduct, categoryForFamily, effectiveCategorySlug, effectiveSubfamilySlug, getProductCover, getPublishedProductsByCategory, productCategoryLabel, subfamilyLabel } from "@/lib/products/db";
 
 export type FamilyFact = { label: string; value: string };
 export type FamilyNote = { number: string; title: string; copy: string };
@@ -38,7 +38,7 @@ export async function FamilyLanding({ config }: { config: FamilyLandingConfig })
       id: product.id,
       name: product.name,
       summary: product.summary,
-      meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
+      meta: `${productCategoryLabel(effectiveCategorySlug(product))}${product.subfamily ? ` · ${subfamilyLabel(effectiveSubfamilySlug(product))}` : ""}`,
       image: cover?.url ?? fallback.url,
       imageAlt: cover?.alt ?? fallback.alt,
       imageNote: cover?.note ?? fallback.note,

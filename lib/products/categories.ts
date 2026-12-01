@@ -34,6 +34,27 @@ export function productCategoryHref(categorySlug: string) {
   return productCategories.find((category) => category.slug === categorySlug)?.listingHref ?? null;
 }
 
+/**
+ * Marble quarried in India belongs in the Indian marble section. Records are
+ * sometimes filed under the general marble category (for example when AI
+ * suggestions or a quick entry leave the default), so the presented category is
+ * derived from the origin instead of trusting the stored value alone. This keeps
+ * the same stone from appearing in both marble sections.
+ */
+export function effectiveCategorySlug(product: { category: string; origin_country?: string | null }) {
+  const origin = (product.origin_country ?? "").trim();
+  return product.category === "marble" && /india/i.test(origin) ? "indian-marble" : product.category;
+}
+
+/** Colour sub-family that matches the presented category (marble-brown → indian-marble-brown). */
+export function effectiveSubfamilySlug(product: { category: string; subfamily?: string | null; origin_country?: string | null }) {
+  const subfamily = (product.subfamily ?? "").trim();
+  if (effectiveCategorySlug(product) === "indian-marble" && subfamily.startsWith("marble-")) {
+    return subfamily.replace(/^marble-/, "indian-marble-");
+  }
+  return subfamily;
+}
+
 /** Family strings used by FamilyLanding configs → product category slugs. */
 const familyToCategory: Record<string, ProductCategorySlug> = {
   "Marble": "marble",
@@ -72,6 +93,7 @@ export const categorySubfamilies: Record<ProductCategorySlug, { slug: string; la
     { slug: "indian-marble-beige", label: "Beige Indian marble" },
     { slug: "indian-marble-grey", label: "Grey Indian marble" },
     { slug: "indian-marble-black", label: "Black Indian marble" },
+    { slug: "indian-marble-brown", label: "Brown Indian marble" },
     { slug: "indian-marble-coloured", label: "Coloured Indian marble" }
   ],
   granite: [

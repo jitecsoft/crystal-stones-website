@@ -22,6 +22,13 @@ export const productSaveSchema = z.object({
   care_notes: z.string().max(2000),
   seo_title: z.string().max(180),
   seo_description: z.string().max(320),
+}).transform((values) => {
+  // Indian-origin marble is stored in the Indian marble section so the site,
+  // the admin list and the public feed all agree. The colour sub-family is
+  // remapped with it (e.g. marble-brown → indian-marble-brown).
+  if (values.category !== "marble" || !/india/i.test(values.origin_country)) return values;
+  const subfamily = values.subfamily.replace(/^marble-/, "indian-marble-");
+  return { ...values, category: "indian-marble" as const, subfamily };
 });
 
 const staticMaterialSlugs = new Set(materials.map((material) => material.slug));

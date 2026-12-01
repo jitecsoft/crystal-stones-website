@@ -4,6 +4,8 @@ import { getPublishedTeamPhotoForProduct } from "@/lib/media/published";
 import {
   categoryForFamily,
   categorySubfamilies,
+  effectiveCategorySlug,
+  effectiveSubfamilySlug,
   isValidSubfamily,
   productCategories,
   productCategory,
@@ -19,6 +21,8 @@ import {
 export {
   categoryForFamily,
   categorySubfamilies,
+  effectiveCategorySlug,
+  effectiveSubfamilySlug,
   isValidSubfamily,
   productCategories,
   productCategory,
@@ -131,8 +135,9 @@ const applicationInteriorPool = {
  * specified for exteriors in a facade context. Computed at render time, so
  * it applies to every published product without data changes.
  */
-export function applicationImageForProduct(product: Pick<CatalogueProduct, "name" | "category" | "subfamily" | "colours" | "patterns" | "applications">): { src: string; alt: string } {
-  const category = productCategory(product.category);
+export function applicationImageForProduct(product: Pick<CatalogueProduct, "name" | "category" | "subfamily" | "colours" | "patterns" | "applications"> & { origin_country?: string }): { src: string; alt: string } {
+  const categorySlug = effectiveCategorySlug(product);
+  const category = productCategory(categorySlug);
   const fallback = category ? categoryApplicationImages[category.slug] : null;
   const haystack = [product.name, product.subfamily, ...product.colours, ...product.patterns, ...product.applications].join(" ").toLowerCase();
   const exteriorByCategory: Partial<Record<ProductCategorySlug, { src: string; alt: string }>> = {
@@ -147,12 +152,12 @@ export function applicationImageForProduct(product: Pick<CatalogueProduct, "name
   // AI-filled products often list every possible application, including
   // facades, so the application list alone must not force an exterior scene.
   const explicitExterior = /facade|exterior|outdoor|cladding|landscape|paving/.test(nameCues);
-  const exteriorFirstCategory = product.category === "sandstone" || product.category === "travertine-limestone";
+  const exteriorFirstCategory = categorySlug === "sandstone" || categorySlug === "travertine-limestone";
   if (explicitExterior || (exteriorFirstCategory && !/interior|kitchen|bathroom|vanity/.test(nameCues))) {
-    return exteriorByCategory[product.category as ProductCategorySlug] ?? applicationInteriorPool.facadeCladding;
+    return exteriorByCategory[categorySlug as ProductCategorySlug] ?? applicationInteriorPool.facadeCladding;
   }
   const wantsBathroom = /bathroom|vanity|wet area|shower/.test(haystack);
-  if (product.category === "onyx" && !/white|bianco|raw block/.test(haystack)) return applicationInteriorPool.backlitBar;
+  if (categorySlug === "onyx" && !/white|bianco|raw block/.test(haystack)) return applicationInteriorPool.backlitBar;
   if (/emperador|marr[óo]n/.test(haystack)) return applicationInteriorPool.brownMarbleBathroom;
   if (/midnight|eclipse|obsidian|anthracite|black|dark|charcoal|noir|graphite|nero/.test(haystack)) return applicationInteriorPool.darkKitchen;
   if (/green|verde|emerald|olive|forest|amazonia/.test(haystack)) return applicationInteriorPool.greenBathroom;
@@ -194,8 +199,8 @@ const onyxReferences: Record<"white" | "amber" | "orange" | "pink-red", { url: s
 };
 
 /** Colour-aware fallback cover for a product with no published photograph. */
-export function fallbackCoverForProduct(product: { name: string; category: string; subfamily?: string; colours?: string[] }): { url: string; alt: string; note: string } {
-  const category = product.category as ProductCategorySlug;
+export function fallbackCoverForProduct(product: { name: string; category: string; subfamily?: string; colours?: string[]; origin_country?: string }): { url: string; alt: string; note: string } {
+  const category = effectiveCategorySlug(product) as ProductCategorySlug;
   const fallback = categoryFallbackImages[category] ?? "/images/marble-sourcing.webp";
   if (category !== "onyx") {
     return {
@@ -268,14 +273,20 @@ export async function getPublishedProduct(slug: string): Promise<CatalogueProduc
 
 export async function getPublishedProductsByCategory(category: string): Promise<CatalogueProduct[]> {
   if (!hasSupabaseConfig()) return [];
+  // Indian marble and imported marble are one family with two sections. A
+  // marble record may be stored under "marble" while its origin is India (the
+  // default category in the form, or an AI suggestion), so query both and then
+  // keep only the rows that belong to the requested section.
+  const categories = category === "indian-marble" ? ["indian-marble", "marble"] : [category];
   try {
     const { data } = await publicClient()
       .from("catalogue_products")
       .select(productColumns)
-      .eq("category", category)
+      .in("category", categories)
       .eq("status", "published")
       .order("published_at", { ascending: false });
-    return (data as CatalogueProduct[]) ?? [];
+    const rows = (data as CatalogueProduct[]) ?? [];
+    return rows.filter((product) => effectiveCategorySlug(product) === category);
   } catch {
     return [];
   }
@@ -300,7 +311,7 @@ export async function getAllPublishedProducts(): Promise<CatalogueProduct[]> {
  * product name is used. Returns null when neither exists so callers can fall
  * back to an illustrative category image.
  */
-export async function getProductCover(product: { slug: string; name: string; category: string }): Promise<{ url: string; alt: string; note: string; teamPhoto: boolean } | null> {
+export async function getProductCover(product: { slug: string; name: string; category: string; origin_country?: string }): Promise<{ url: string; alt: string; note: string; teamPhoto: boolean } | null> {
   if (!hasSupabaseConfig()) return null;
   try {
     const supabase = publicClient();
@@ -320,7 +331,7 @@ export async function getProductCover(product: { slug: string; name: string; cat
       teamPhoto: false,
     };
   } catch { /* fall through to the team-photo match */ }
-  const team = await getPublishedTeamPhotoForProduct(product.name, product.category, product.slug);
+  const team = await getPublishedTeamPhotoForProduct(product.name, effectiveCategorySlug(product), product.slug);
   if (!team) return null;
   return {
     url: team.url,

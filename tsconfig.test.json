@@ -8,5 +8,5 @@
     "rootDir": ".",
     "outDir": ".test-out"
   },
-  "include": ["tests/**/*.ts", "lib/media/**/*.ts"]
+  "include": ["tests/**/*.ts", "lib/media/**/*.ts", "lib/ai/**/*.ts", "lib/products/categories.ts"]
 }

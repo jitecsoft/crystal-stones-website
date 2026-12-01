@@ -3,15 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { architecturalBrands } from "@/lib/architectural-brands";
-
-const primaryLinks = [
-  { href: "/architectural-surfaces/brands/techlam/", label: "Techlam" },
-  { href: "/marble/", label: "Imported marble" },
-  { href: "/marble/indian/", label: "Indian marble" },
-  { href: "/all-materials/", label: "All materials" },
-];
 
 // Hover-with-intent timings: a short delay before opening so sweeping the
 // navbar does not flash the panel, and a longer grace period on leave so
@@ -24,12 +17,15 @@ function isActive(pathname: string, href: string) {
   return pathname === base || (base !== "/" && pathname.startsWith(`${base}/`));
 }
 
-export function Header() {
+/**
+ * One hover/focus dropdown in the main navigation. Each dropdown owns its
+ * open state so Marble and Architectural surfaces can be opened independently.
+ */
+function NavDropdown({ label, menuId, active, children }: { label: string; menuId: string; active?: boolean; children: ReactNode }) {
   const pathname = usePathname();
-  const [brandsOpen, setBrandsOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const dropdownTriggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,15 +36,15 @@ export function Header() {
 
   const closeNow = useCallback(() => {
     clearTimers();
-    setBrandsOpen(false);
+    setOpen(false);
   }, [clearTimers]);
 
   const openDropdown = () => {
     if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
-    if (brandsOpen || openTimer.current) return;
+    if (open || openTimer.current) return;
     openTimer.current = setTimeout(() => {
       openTimer.current = null;
-      setBrandsOpen(true);
+      setOpen(true);
     }, OPEN_DELAY);
   };
 
@@ -57,48 +53,90 @@ export function Header() {
     if (closeTimer.current) return;
     closeTimer.current = setTimeout(() => {
       closeTimer.current = null;
-      setBrandsOpen(false);
+      setOpen(false);
     }, delay);
   };
 
   const toggleDropdown = () => {
     clearTimers();
-    setBrandsOpen((current) => !current);
+    setOpen((current) => !current);
   };
 
   useEffect(() => {
     closeNow();
-    setMobileOpen(false);
   }, [pathname, closeNow]);
 
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (brandsOpen) dropdownTriggerRef.current?.focus();
+        triggerRef.current?.focus();
         closeNow();
-        setMobileOpen(false);
       }
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        closeNow();
-      }
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) closeNow();
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
-      clearTimers();
     };
-  }, [brandsOpen, closeNow, clearTimers]);
+  }, [open, closeNow]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  return (
+    <div
+      className={`nav-dropdown ${open ? "is-open" : ""}`}
+      ref={containerRef}
+      onMouseEnter={openDropdown}
+      onMouseLeave={() => closeDropdown()}
+      onFocus={openDropdown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown(0);
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`nav-dropdown__trigger ${active ? "is-active" : ""}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls={menuId}
+        aria-current={active ? "true" : undefined}
+        onClick={toggleDropdown}
+      >
+        {label} <span className="nav-dropdown__chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div className="nav-dropdown__panel" id={menuId}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Header() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", mobileOpen);
     return () => document.body.classList.remove("menu-open");
   }, [mobileOpen]);
-
-  const architecturalBrandsList = architecturalBrands;
 
   return (
     <header className="site-header">
@@ -109,55 +147,43 @@ export function Header() {
         </Link>
 
         <nav className="main-nav" aria-label="Main navigation">
-          {primaryLinks.slice(0, 1).map((item) => (
-            <Link key={item.href} href={item.href} className={isActive(pathname, item.href) ? "is-active" : undefined} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
-              {item.label}
-            </Link>
-          ))}
+          <Link href="/architectural-surfaces/brands/techlam/" className={isActive(pathname, "/architectural-surfaces/brands/techlam/") ? "is-active" : undefined} aria-current={isActive(pathname, "/architectural-surfaces/brands/techlam/") ? "page" : undefined}>
+            Techlam
+          </Link>
 
-          <div
-            className={`nav-dropdown ${brandsOpen ? "is-open" : ""}`}
-            ref={dropdownRef}
-            onMouseEnter={openDropdown}
-            onMouseLeave={() => closeDropdown()}
-            onFocus={openDropdown}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown(0);
-            }}
-          >
-            <button
-              ref={dropdownTriggerRef}
-              type="button"
-              className="nav-dropdown__trigger"
-              aria-expanded={brandsOpen}
-              aria-haspopup="true"
-              aria-controls="architectural-surfaces-menu"
-              onClick={toggleDropdown}
-            >
-              Architectural surfaces <span className="nav-dropdown__chevron" aria-hidden="true">⌄</span>
-            </button>
-            <div className="nav-dropdown__panel" id="architectural-surfaces-menu">
-              <Link className="nav-dropdown__overview" href="/shop/sintered-stone/">
-                <span><strong>Browse all architectural surfaces</strong><small>Neolith, Dekton, Techlam, Laminam, Stonelam</small></span>
+          <NavDropdown label="Marble" menuId="marble-menu" active={isActive(pathname, "/marble/")}>
+            <div className="nav-dropdown__list">
+              <Link href="/marble/">
+                <span><strong>Imported marble</strong><small>Italian, Turkish, Spanish, Greek and Portuguese varieties</small></span>
                 <span aria-hidden="true">↗</span>
               </Link>
-              <div className="nav-dropdown__list">
-                {architecturalBrandsList.map((brand) => (
-                  <Link href={brand.href} key={brand.slug}>
-                    <span><strong>{brand.name}</strong><small>{brand.category}</small></span>
-                    <span aria-hidden="true">↗</span>
-                  </Link>
-                ))}
-              </div>
-              <p className="nav-dropdown__note">Brand references for discovery. Current range and availability are confirmed on enquiry.</p>
+              <Link href="/marble/indian/">
+                <span><strong>Indian marble</strong><small>Marble quarried and offered from India</small></span>
+                <span aria-hidden="true">↗</span>
+              </Link>
             </div>
-          </div>
+            <p className="nav-dropdown__note">Imported and Indian marble are kept in separate sections so origin and lot documents stay clear.</p>
+          </NavDropdown>
 
-          {primaryLinks.slice(1).map((item) => (
-            <Link key={item.href} href={item.href} className={isActive(pathname, item.href) ? "is-active" : undefined} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
-              {item.label}
+          <NavDropdown label="Architectural surfaces" menuId="architectural-surfaces-menu" active={isActive(pathname, "/shop/sintered-stone/")}>
+            <Link className="nav-dropdown__overview" href="/shop/sintered-stone/">
+              <span><strong>Browse all architectural surfaces</strong><small>Neolith, Dekton, Techlam, Laminam, Stonelam</small></span>
+              <span aria-hidden="true">↗</span>
             </Link>
-          ))}
+            <div className="nav-dropdown__list">
+              {architecturalBrands.map((brand) => (
+                <Link href={brand.href} key={brand.slug}>
+                  <span><strong>{brand.name}</strong><small>{brand.category}</small></span>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </div>
+            <p className="nav-dropdown__note">Brand references for discovery. Current range and availability are confirmed on enquiry.</p>
+          </NavDropdown>
+
+          <Link href="/all-materials/" className={isActive(pathname, "/all-materials/") ? "is-active" : undefined} aria-current={isActive(pathname, "/all-materials/") ? "page" : undefined}>
+            All materials
+          </Link>
         </nav>
 
         <div className="header-actions">
@@ -193,18 +219,30 @@ export function Header() {
         <div className="mobile-drawer__inner">
           <div className="mobile-drawer__primary">
             <p className="mobile-drawer__eyebrow">Explore</p>
-            {primaryLinks.map((item) => (
-              <Link key={item.href} href={item.href} className={isActive(pathname, item.href) ? "is-active" : undefined} onClick={() => setMobileOpen(false)}>
-                <span>{item.label}</span><span aria-hidden="true">↗</span>
-              </Link>
-            ))}
+            <Link href="/architectural-surfaces/brands/techlam/" className={isActive(pathname, "/architectural-surfaces/brands/techlam/") ? "is-active" : undefined} onClick={() => setMobileOpen(false)}>
+              <span>Techlam</span><span aria-hidden="true">↗</span>
+            </Link>
+            <div className="mobile-drawer__group">
+              <span className="mobile-drawer__group-title">Marble</span>
+              <div className="mobile-drawer__group-links">
+                <Link href="/marble/" className={isActive(pathname, "/marble/") && !isActive(pathname, "/marble/indian/") ? "is-active" : undefined} onClick={() => setMobileOpen(false)}>
+                  <span>Imported marble</span><span aria-hidden="true">↗</span>
+                </Link>
+                <Link href="/marble/indian/" className={isActive(pathname, "/marble/indian/") ? "is-active" : undefined} onClick={() => setMobileOpen(false)}>
+                  <span>Indian marble</span><span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            </div>
             <Link href="/shop/sintered-stone/" onClick={() => setMobileOpen(false)}><span>Architectural surfaces</span><span aria-hidden="true">↗</span></Link>
+            <Link href="/all-materials/" className={isActive(pathname, "/all-materials/") ? "is-active" : undefined} onClick={() => setMobileOpen(false)}>
+              <span>All materials</span><span aria-hidden="true">↗</span>
+            </Link>
           </div>
 
           <div className="mobile-drawer__brands">
             <p className="mobile-drawer__eyebrow">Surface brands</p>
             <div>
-              {architecturalBrandsList.map((brand) => (
+              {architecturalBrands.map((brand) => (
                 <Link href={brand.href} key={brand.slug} onClick={() => setMobileOpen(false)}>{brand.name}</Link>
               ))}
             </div>

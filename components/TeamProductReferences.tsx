@@ -1,5 +1,7 @@
 import { LiveTeamProductReferences, type ProductCard } from "@/components/LiveTeamProductReferences";
 import {
+  effectiveCategorySlug,
+  effectiveSubfamilySlug,
   fallbackCoverForProduct,
   getProductCover,
   getPublishedProductsByCategory,
@@ -37,7 +39,7 @@ export async function TeamProductReferences({
       id: product.id,
       name: product.name,
       summary: product.summary,
-      meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
+      meta: `${productCategoryLabel(effectiveCategorySlug(product))}${product.subfamily ? ` · ${subfamilyLabel(effectiveSubfamilySlug(product))}` : ""}`,
       image: cover?.url ?? fallback.url,
       imageAlt: cover?.alt ?? fallback.alt,
       imageNote: cover?.note ?? fallback.note,

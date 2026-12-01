@@ -230,7 +230,8 @@ function systemPrompt(mode: "media" | "product") {
     "5. Alt text must describe the actual image for accessibility, under 240 characters.",
     `6. "category" must be one of: ${categoryList()}.`,
     `7. "subfamily" must be empty or one of the colour families listed for the chosen category:\n${subfamilyList()}`,
-    "8. SEO title under 60 characters, SEO description under 155 characters, tags between 3 and 6 short lowercase entries.",
+    '8. Any natural marble quarried in India (for example Makrana, Fantasy Brown, Banswara, Rainforest) must use category "indian-marble", never "marble". Marble from Italy, Turkey, Spain, Greece, Portugal or any other country uses "marble".',
+    "9. SEO title under 60 characters, SEO description under 155 characters, tags between 3 and 6 short lowercase entries.",
     "Return only a JSON object with these keys and no commentary:",
     '{"title":"","alt_text":"","caption":"","description":"","summary":"","seo_title":"","seo_description":"","tags":[],"category":"","subfamily":"","colours":[],"patterns":[],"finishes":[],"applications":[],"origin_country":"","origin_region":"","care_notes":""}'
   ].join("\n");
@@ -381,9 +382,16 @@ export function sanitizeFields(raw: Record<string, unknown>): AiFields {
   if (applications) fields.applications = applications;
   const category = typeof raw.category === "string" ? raw.category.trim() : "";
   if (productCategories.some((item) => item.slug === category)) fields.category = category;
+  // Keep Indian-origin marble in the Indian marble section even when the model
+  // (or a quick manual entry) leaves the default "marble" category.
+  if (fields.category === "marble" && /india/i.test(fields.origin_country ?? "")) {
+    fields.category = "indian-marble";
+  }
+  const targetCategory = fields.category ?? category;
   const subfamily = typeof raw.subfamily === "string" ? raw.subfamily.trim() : "";
-  if (subfamily && (categorySubfamilies as Record<string, { slug: string }[]>)[category]?.some((item) => item.slug === subfamily)) {
-    fields.subfamily = subfamily;
+  const remappedSubfamily = targetCategory === "indian-marble" ? subfamily.replace(/^marble-/, "indian-marble-") : subfamily;
+  if (remappedSubfamily && (categorySubfamilies as Record<string, { slug: string }[]>)[targetCategory]?.some((item) => item.slug === remappedSubfamily)) {
+    fields.subfamily = remappedSubfamily;
   }
   return fields;
 }

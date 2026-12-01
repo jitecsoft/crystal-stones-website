@@ -9,6 +9,8 @@ import { materials } from "@/lib/materials";
 import {
   applicationImageForProduct,
   categoryForFamily,
+  effectiveCategorySlug,
+  effectiveSubfamilySlug,
   fallbackCoverForProduct,
   getPublishedProduct,
   getProductCover,
@@ -27,7 +29,8 @@ export function generateStaticParams() {
 
 function productMetadata(product: CatalogueProduct, image?: string | null): Metadata {
   const title = product.seo_title || product.name;
-  const description = product.seo_description || product.summary || `${product.name} — ${productCategoryLabel(product.category)} reference from Crystal Stones.`;
+  const categoryLabel = productCategoryLabel(effectiveCategorySlug(product));
+  const description = product.seo_description || product.summary || `${product.name} — ${categoryLabel} reference from Crystal Stones.`;
   const socialImage = image ?? fallbackCoverForProduct(product).url;
   return {
     title,
@@ -50,19 +53,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
   const product = await getPublishedProduct(slug);
   if (!product) return { title: "Material not found" };
-  return productMetadata(product, await getProductCoverUrl(product.slug, product.name, product.category));
+  return productMetadata(product, await getProductCoverUrl(product.slug, product.name, effectiveCategorySlug(product)));
 }
 
 type CoverInfo = { url: string; alt: string; note: string; teamPhoto: boolean };
 
 function ProductDetails({ product, cover, rawBlock }: { product: CatalogueProduct; cover: CoverInfo; rawBlock: PublishedRawBlock | null }) {
-  const category = productCategory(product.category);
-  const categoryLabel = productCategoryLabel(product.category);
+  const category = productCategory(effectiveCategorySlug(product));
+  const categoryLabel = productCategoryLabel(effectiveCategorySlug(product));
   const applicationImage = applicationImageForProduct(product);
   const origin = [product.origin_country, product.origin_region].filter(Boolean).join(" · ");
   const rows = [
     ["Category", categoryLabel],
-    ...(product.subfamily ? [["Sub-family", subfamilyLabel(product.subfamily)]] : []),
+    ...(product.subfamily ? [["Sub-family", subfamilyLabel(effectiveSubfamilySlug(product))]] : []),
     ["Origin", origin || "Confirm on enquiry"],
     ["Colour direction", product.colours.join(", ") || "Confirm from current material"],
     ["Visual pattern", product.patterns.join(", ") || "Confirm from current material"],
@@ -76,7 +79,7 @@ function ProductDetails({ product, cover, rawBlock }: { product: CatalogueProduc
       <PublishedMediaGallery contentType="product" slug={product.slug} fallbackSrc={cover.url} fallbackAlt={cover.alt} fallbackNote={cover.note} className="material-detail__gallery" />
       <div>
         <div className="breadcrumb"><Link href="/">Home</Link> / {category && <Link href={category.listingHref}>{category.listingLabel}</Link>} / {product.name}</div>
-        <div className="eyebrow">{product.subfamily ? subfamilyLabel(product.subfamily) : categoryLabel}{product.attributes_verified ? " · Attributes verified" : ""}</div>
+        <div className="eyebrow">{product.subfamily ? subfamilyLabel(effectiveSubfamilySlug(product)) : categoryLabel}{product.attributes_verified ? " · Attributes verified" : ""}</div>
         <h1>{product.name}</h1>
         <p className="muted">{product.summary}</p>
         {product.description && <p className="material-detail__description">{product.description}</p>}

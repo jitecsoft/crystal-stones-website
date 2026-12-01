@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  effectiveCategorySlug,
+  effectiveSubfamilySlug,
   fallbackCoverForProduct,
   getProductCover,
   getPublishedProductsByCategory,
@@ -29,7 +31,7 @@ export async function GET(request: NextRequest) {
         id: product.id,
         name: product.name,
         summary: product.summary,
-        meta: `${productCategoryLabel(product.category)}${product.subfamily ? ` · ${subfamilyLabel(product.subfamily)}` : ""}`,
+        meta: `${productCategoryLabel(effectiveCategorySlug(product))}${product.subfamily ? ` · ${subfamilyLabel(effectiveSubfamilySlug(product))}` : ""}`,
         image: cover?.url ?? fallback.url,
         imageAlt: cover?.alt ?? fallback.alt,
         imageNote: cover?.note ?? fallback.note,
