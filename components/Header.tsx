@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { architecturalBrands } from "@/lib/architectural-brands";
+import { architecturalBrands, groupedBrands } from "@/lib/architectural-brands";
 
 // Hover-with-intent timings: a short delay before opening so sweeping the
 // navbar does not flash the panel, and a longer grace period on leave so
@@ -167,17 +167,22 @@ export function Header() {
 
           <NavDropdown label="Architectural surfaces" menuId="architectural-surfaces-menu" active={isActive(pathname, "/shop/sintered-stone/")}>
             <Link className="nav-dropdown__overview" href="/shop/sintered-stone/">
-              <span><strong>Browse all architectural surfaces</strong><small>Neolith, Dekton, Techlam, Laminam, Stonelam</small></span>
+              <span><strong>Browse all architectural surfaces</strong><small>{architecturalBrands.map((brand) => brand.name).join(" · ")}</small></span>
               <span aria-hidden="true">↗</span>
             </Link>
-            <div className="nav-dropdown__list">
-              {architecturalBrands.map((brand) => (
-                <Link href={brand.href} key={brand.slug}>
-                  <span><strong>{brand.name}</strong><small>{brand.category}</small></span>
-                  <span aria-hidden="true">↗</span>
-                </Link>
-              ))}
-            </div>
+            {groupedBrands().map((group) => (
+              <div className="nav-dropdown__group" key={group.slug}>
+                <p className="nav-dropdown__group-title">{group.label}</p>
+                <div className="nav-dropdown__list nav-dropdown__list--compact">
+                  {group.brands.map((brand) => (
+                    <Link href={brand.href} key={brand.slug}>
+                      <span><strong>{brand.name}</strong></span>
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
             <p className="nav-dropdown__note">Brand references for discovery. Current range and availability are confirmed on enquiry.</p>
           </NavDropdown>
 
@@ -241,11 +246,16 @@ export function Header() {
 
           <div className="mobile-drawer__brands">
             <p className="mobile-drawer__eyebrow">Surface brands</p>
-            <div>
-              {architecturalBrands.map((brand) => (
-                <Link href={brand.href} key={brand.slug} onClick={() => setMobileOpen(false)}>{brand.name}</Link>
-              ))}
-            </div>
+            {groupedBrands().map((group) => (
+              <div className="mobile-drawer__brand-group" key={group.slug}>
+                <span className="mobile-drawer__brand-group-title">{group.label}</span>
+                <div>
+                  {group.brands.map((brand) => (
+                    <Link href={brand.href} key={brand.slug} onClick={() => setMobileOpen(false)}>{brand.name}</Link>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="mobile-drawer__footer">

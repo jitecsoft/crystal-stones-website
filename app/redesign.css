@@ -236,6 +236,8 @@ em { font-style: italic; font-weight: 400; }
   left: -22px;
   z-index: 70;
   width: min(430px, calc(100vw - 40px));
+  max-height: min(640px, calc(100vh - 220px));
+  overflow-y: auto;
   border: 1px solid var(--line);
   background: var(--white);
   padding: 9px;
@@ -273,6 +275,20 @@ em { font-style: italic; font-weight: 400; }
 .nav-dropdown__list small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: .02em; }
 .nav-dropdown__overview > span:last-child { color: var(--clay); font-size: 14px; }
 .nav-dropdown__list { display: grid; }
+.nav-dropdown__group { border-top: 1px solid var(--line); padding-top: 12px; }
+.nav-dropdown__group:first-of-type { border-top: 0; padding-top: 8px; }
+.nav-dropdown__group-title {
+  margin: 0;
+  padding: 0 16px 6px;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.nav-dropdown__list--compact { grid-template-columns: 1fr 1fr; }
+.nav-dropdown__list--compact a { border-top: 1px solid var(--line); padding: 10px 16px; }
+.nav-dropdown__list--compact strong { font-size: 17px; }
 .nav-dropdown__list a {
   display: flex;
   align-items: center;
@@ -372,7 +388,10 @@ em { font-style: italic; font-weight: 400; }
 .mobile-drawer__group-links a:hover,
 .mobile-drawer__group-links a.is-active { color: var(--clay-bright); }
 .mobile-drawer__group-links a span:last-child { font-family: var(--sans); font-size: 13px; }
-.mobile-drawer__brands > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.mobile-drawer__brands { display: grid; gap: 18px; }
+.mobile-drawer__brand-group { display: grid; gap: 8px; }
+.mobile-drawer__brand-group-title { color: var(--clay-bright); font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.mobile-drawer__brand-group > div { display: flex; flex-wrap: wrap; gap: 7px; }
 .mobile-drawer__brands a { border: 1px solid rgba(255, 255, 255, .22); padding: 9px 12px; font-size: 10px; }
 .mobile-drawer__footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: auto; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 26px; }
 .mobile-drawer__footer > div { display: grid; gap: 3px; color: rgba(255, 255, 255, .72); font-size: 11px; }

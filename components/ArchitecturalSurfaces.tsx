@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { architecturalBrands, brandCollectionSlug, type ArchitecturalBrand } from "@/lib/architectural-brands";
+import { architecturalBrands, brandCollectionSlug, brandGroupLabel, type ArchitecturalBrand } from "@/lib/architectural-brands";
 import { JsonLd } from "@/components/JsonLd";
 import { BrandFilterPanel } from "@/components/BrandFilterPanel";
 import { BrandCataloguePanel } from "@/components/BrandCataloguePanel";
@@ -35,7 +35,7 @@ export function ArchitecturalSurfacesPage() {
             <span className="brand-card__badge">{brand.name}</span>
           </Link>
           <div className="brand-card__content">
-            <div className="brand-card__top"><span>0{index + 1} / SURFACE BRAND</span><span>{brand.producer}</span></div>
+            <div className="brand-card__top"><span>0{index + 1} / {brandGroupLabel(brand.group)}</span><span>{brand.producer}</span></div>
             <h3>{brand.name}</h3>
             <p className="brand-card__category">{brand.category}</p>
             <p>{brand.summary}</p>

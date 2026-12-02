@@ -1,3 +1,16 @@
+/**
+ * Material groups used to keep the brand menus readable as the list grows.
+ * This order is the order shown in the header, the mobile drawer and the
+ * brand library.
+ */
+export const brandGroups = [
+  { slug: "sintered-stone", label: "Sintered stone & ultracompact" },
+  { slug: "porcelain", label: "Porcelain & ceramic slabs" },
+  { slug: "quartz", label: "Quartz surfaces" },
+] as const;
+
+export type BrandGroupSlug = (typeof brandGroups)[number]["slug"];
+
 export type ArchitecturalBrandCollection = {
   name: string;
   /** Colourway names when the catalogue groups several colours on one collection page. */
@@ -9,6 +22,8 @@ export type ArchitecturalBrand = {
   slug: string;
   name: string;
   producer: string;
+  /** Material group the brand belongs to in the menus. */
+  group: BrandGroupSlug;
   category: string;
   summary: string;
   applications: string[];
@@ -29,6 +44,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "neolith",
     name: "Neolith",
     producer: "Neolith",
+    group: "sintered-stone",
     category: "Sintered stone architectural surfaces",
     summary: "A dedicated brand journey for architectural surface discovery. Check the current collection, finish and technical documents against the manufacturer’s product information before specification.",
     applications: ["Kitchen countertop", "Wall cladding / feature wall", "Flooring", "Bathroom / vanity"],
@@ -43,6 +59,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "dekton",
     name: "Dekton",
     producer: "Cosentino",
+    group: "sintered-stone",
     category: "Ultracompact surface",
     summary: "Dekton is presented by Cosentino as its ultracompact surface for design and architecture. Range names, available formats and product-specific details should be checked against current manufacturer information.",
     applications: ["Kitchen countertop", "Bathroom / vanity", "Flooring", "Wall cladding / feature wall", "Facade / exterior", "Furniture / bespoke work"],
@@ -64,6 +81,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "silestone",
     name: "Silestone",
     producer: "Cosentino",
+    group: "quartz",
     category: "Quartz mineral surfaces",
     summary: "Silestone is Cosentino's mineral surface brand for kitchens, bathrooms and interiors. Its current collections, finishes, slab formats and regional availability are confirmed against the manufacturer's product information and the specific project.",
     applications: ["Kitchen countertop", "Bathroom / vanity", "Wall cladding / feature wall", "Flooring", "Furniture / bespoke work"],
@@ -84,6 +102,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "laminam",
     name: "Laminam",
     producer: "Laminam",
+    group: "porcelain",
     category: "Large-format ceramic slabs",
     summary: "Laminam describes its offer as large-format ceramic slabs used in exterior architecture, interior design and furnishings. Confirm the chosen collection, application guidance and current specification with the manufacturer.",
     applications: ["Facade / exterior", "Wall cladding / feature wall", "Flooring", "Furniture / bespoke work"],
@@ -98,6 +117,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "stonelam",
     name: "Stonelam",
     producer: "Stonelam Surfaces",
+    group: "porcelain",
     category: "Porcelain slabs and architectural surfaces",
     summary: "Stonelam presents porcelain slabs for architecture, cladding, kitchens, bathrooms and furnishings. Its current product details and regional supply options should be confirmed for the project.",
     applications: ["Facade / exterior", "Wall cladding / feature wall", "Kitchen countertop", "Bathroom / vanity", "Furniture / bespoke work"],
@@ -112,6 +132,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "techlam",
     name: "Techlam",
     producer: "Levantina Group",
+    group: "sintered-stone",
     category: "Sintered stone surfaces",
     summary: "Techlam is Levantina Group's specialised sintered stone brand and a pioneer in the material since 2007. Its 2027 general catalogue lists around seventy collections in 3–20 mm thicknesses and slab formats up to 3200 × 1600 mm for facades, interiors, worktops and furniture.",
     applications: ["Kitchen countertop", "Bathroom / vanity", "Flooring", "Wall cladding / feature wall", "Facade / exterior", "Furniture / bespoke work"],
@@ -188,6 +209,7 @@ export const architecturalBrands: ArchitecturalBrand[] = [
     slug: "sapienstone",
     name: "SapienStone",
     producer: "Iris Ceramica Group",
+    group: "porcelain",
     category: "Full-body porcelain slabs",
     summary: "SapienStone is Iris Ceramica Group's full-body porcelain slab brand, focused on kitchen worktops, vanities and facade systems. Its collection names, available formats and technical data should be confirmed against the manufacturer's current catalogue.",
     applications: ["Kitchen countertop", "Bathroom / vanity", "Wall cladding / feature wall", "Flooring", "Furniture / bespoke work"],
@@ -202,6 +224,25 @@ export const architecturalBrands: ArchitecturalBrand[] = [
 
 export function getArchitecturalBrand(slug: string) {
   return architecturalBrands.find((brand) => brand.slug === slug);
+}
+
+export function brandGroupLabel(group: BrandGroupSlug) {
+  return brandGroups.find((item) => item.slug === group)?.label ?? "Surface brands";
+}
+
+/** Brands in one material group, in the order they are declared. */
+export function brandsInGroup(group: BrandGroupSlug) {
+  return architecturalBrands.filter((brand) => brand.group === group);
+}
+
+/**
+ * Brands grouped for menus and listings. Empty groups are dropped, so a group
+ * disappears on its own if its last brand is removed.
+ */
+export function groupedBrands() {
+  return brandGroups
+    .map((group) => ({ ...group, brands: brandsInGroup(group.slug) }))
+    .filter((group) => group.brands.length > 0);
 }
 
 /** URL-safe slug for a brand collection name (e.g. "Alcázar" → "alcazar"). */
