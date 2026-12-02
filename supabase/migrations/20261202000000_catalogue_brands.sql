@@ -3,6 +3,8 @@
 -- The brands that shipped with the website stay in code. A row here adds a new
 -- brand (its own page, menu entry and catalogue slot) or corrects a built-in
 -- one, so the team can publish a brand without a redeploy.
+--
+-- Safe to run more than once: every statement is guarded.
 
 create table if not exists public.catalogue_brands (
   id uuid primary key default gen_random_uuid(),
@@ -26,9 +28,16 @@ create index if not exists catalogue_brands_status_order
 
 alter table public.catalogue_brands enable row level security;
 
+-- The public site reads with the publishable key, so it needs SELECT; row-level
+-- security still limits it to published brands.
+grant select on public.catalogue_brands to anon, authenticated;
+grant insert, update, delete on public.catalogue_brands to authenticated;
+
+drop policy if exists "public reads published brands" on public.catalogue_brands;
 create policy "public reads published brands" on public.catalogue_brands
   for select to anon, authenticated using (status = 'published');
 
+drop policy if exists "editors manage brands" on public.catalogue_brands;
 create policy "editors manage brands" on public.catalogue_brands
   for all to authenticated
   using (private.has_media_role(array['administrator', 'content_editor']::public.media_team_role[]))

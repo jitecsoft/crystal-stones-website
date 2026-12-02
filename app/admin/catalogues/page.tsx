@@ -12,7 +12,7 @@ export default async function CataloguesPage() {
   const { role, supabase } = await requireMediaMember();
   if (!canReviewMedia(role)) return <div className="admin-workspace"><header className="admin-topbar"><Link href="/admin" className="admin-wordmark">CRYSTAL STONES <span>PRODUCT CATALOGUE</span></Link><div><span className="admin-role">{role.replace("_", " ")}</span><SignOutButton /></div></header><main className="admin-main"><p>Only editors can manage catalogues.</p></main></div>;
   const { data } = await supabase.from("brand_catalogues").select("id,brand_slug,version_label,status,published_at,pdf_path").order("published_at", { ascending: false }).limit(40);
-  const { brands } = await getBrandsForAdmin();
+  const { brands } = await getBrandsForAdmin(supabase);
   return (
     <div className="admin-workspace">
       <header className="admin-topbar"><Link href="/admin" className="admin-wordmark">CRYSTAL STONES <span>CATALOGUE OPERATIONS</span></Link><div><span className="admin-role">{role.replace("_", " ")}</span><SignOutButton /></div></header>

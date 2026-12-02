@@ -40,6 +40,18 @@ export function brandHref(slug: string) {
 }
 
 /**
+ * Map the brand form's `group` field onto the table's `group_slug` column.
+ * Keeping the translation here means the API routes cannot drift from the
+ * database schema.
+ */
+export function brandRowValues<T extends { group?: BrandGroupSlug }>(
+  input: T
+): Omit<T, "group"> & { group_slug?: BrandGroupSlug } {
+  const { group, ...rest } = input;
+  return group ? { ...rest, group_slug: group } : rest;
+}
+
+/**
  * Merge database brands over the built-in list.
  *
  * - A row with the same slug as a built-in brand replaces its wording, group

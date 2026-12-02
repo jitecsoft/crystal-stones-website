@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMediaMember } from "@/lib/media/auth";
 import { canReviewMedia } from "@/lib/media/domain";
+import { brandRowValues } from "@/lib/brands/merge";
 import { brandPatchSchema } from "@/lib/brands/validate";
 
 export const runtime = "nodejs";
@@ -26,7 +27,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   } else {
     const parsed = brandPatchSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Please check the brand fields." }, { status: 400 });
-    Object.assign(patch, parsed.data);
+    Object.assign(patch, brandRowValues(parsed.data));
   }
 
   const { error } = await member.supabase.from("catalogue_brands").update(patch).eq("id", id);

@@ -11,7 +11,7 @@ export default async function AdminLibraryPage() {
   const { data: rows, error } = await supabase.from("media_assets").select("id,title,alt_text,caption,description,seo_title,seo_description,attribution,usage_rights,source_url,status,error_message,created_at,original_mime,original_bytes,width,height,created_by,assigned_to,media_associations(content_type,entity_slug,placement),media_variants(variant,private_path)").order("created_at", { ascending: false }).limit(100);
   const { data: productRows } = await supabase.from("catalogue_products").select("slug,name").order("name");
   const products = (productRows ?? []).map((item) => ({ slug: item.slug, name: item.name }));
-  const { brands: brandList } = await getBrandsForAdmin();
+  const { brands: brandList } = await getBrandsForAdmin(supabase);
   const brands = brandList.map((brand) => ({ slug: brand.slug, name: brand.name }));
   const assets = await Promise.all((rows ?? []).map(async (asset) => {
     const preview = asset.media_variants.find((variant) => variant.variant === "thumbnail") ?? asset.media_variants[0];

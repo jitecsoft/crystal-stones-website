@@ -11,9 +11,9 @@ export const metadata = { title: "Brands | Crystal Stones" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminBrandsPage() {
-  const { role } = await requireMediaMember();
+  const { supabase, role } = await requireMediaMember();
   if (!canReviewMedia(role)) redirect("/admin");
-  const { rows } = await getBrandsForAdmin();
+  const { rows } = await getBrandsForAdmin(supabase);
   const builtIn = architecturalBrands.map((brand) => brand.name);
   return <div className="admin-workspace">
     <header className="admin-topbar"><Link href="/admin" className="admin-wordmark">CRYSTAL STONES <span>BRAND LIBRARY</span></Link><div><span className="admin-role">{role.replace("_", " ")}</span><SignOutButton /></div></header>

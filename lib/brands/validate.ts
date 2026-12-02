@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { brandGroups } from "@/lib/architectural-brands";
+import { brandGroups, type BrandGroupSlug } from "@/lib/architectural-brands";
 
-const groupSlugs = brandGroups.map((group) => group.slug) as [string, ...string[]];
+const groupSlugs = brandGroups.map((group) => group.slug) as [BrandGroupSlug, ...BrandGroupSlug[]];
 
 const brandFields = {
   name: z.string().trim().min(1, "Brand name is required.").max(80),

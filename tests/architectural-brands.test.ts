@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { architecturalBrands, brandGroups, brandsInGroup, brandSlug, groupedBrands } from "../lib/architectural-brands";
-import { brandFallbackImage, mergeBrands, publishedBrands, type BrandRow } from "../lib/brands/merge";
+import { brandFallbackImage, brandRowValues, mergeBrands, publishedBrands, type BrandRow } from "../lib/brands/merge";
 
 test("every brand belongs to a declared menu group", () => {
   const slugs = brandGroups.map((group) => group.slug as string);
@@ -63,4 +63,29 @@ test("brand slugs are url-safe and match the site convention", () => {
   assert.equal(brandSlug("Aurora Porcelain"), "aurora-porcelain");
   assert.equal(brandSlug("Lioli Ceramica & Co."), "lioli-ceramica-co");
   assert.equal(brandSlug("  Alcázar  "), "alcazar");
+});
+
+test("the form's group field is stored in the group_slug column", () => {
+  const values = brandRowValues({ name: "Aurora", group: "porcelain" as const, summary: "Slabs." });
+  assert.equal(values.group_slug, "porcelain");
+  assert.equal("group" in values, false);
+  // A partial update without a group leaves the column untouched.
+  const partial: { group?: "porcelain"; summary: string } = { summary: "Updated." };
+  assert.equal("group_slug" in brandRowValues(partial), false);
+});
+
+test("saved brand fields match the catalogue_brands columns", () => {
+  const saved = brandRowValues({
+    name: "Aurora Porcelain",
+    producer: "Aurora Ceramics",
+    group: "porcelain" as const,
+    category: "Porcelain slabs",
+    summary: "Large-format slabs.",
+    applications: ["Kitchen countertop"],
+    status: "draft" as const,
+    sort_order: 100
+  });
+  assert.deepEqual(Object.keys(saved).sort(), [
+    "applications", "category", "group_slug", "name", "producer", "sort_order", "status", "summary"
+  ]);
 });

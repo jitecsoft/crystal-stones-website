@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig, hasSupabaseConfig } from "@/lib/supabase/config";
 import type { ArchitecturalBrand } from "@/lib/architectural-brands";
 import { mergeBrands, publishedBrands, type BrandImage, type BrandRow } from "./merge";
@@ -19,10 +19,14 @@ function publicClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export async function listBrandRows(): Promise<BrandRow[]> {
+/**
+ * Brand rows. Pass the signed-in team member's client to include drafts; the
+ * default public client only ever returns published brands.
+ */
+export async function listBrandRows(client?: SupabaseClient): Promise<BrandRow[]> {
   if (!hasSupabaseConfig()) return [];
   try {
-    const { data } = await publicClient()
+    const { data } = await (client ?? publicClient())
       .from("catalogue_brands")
       .select(brandColumns)
       .order("sort_order", { ascending: true })
@@ -65,7 +69,7 @@ export async function getPublishedBrands(): Promise<ArchitecturalBrand[]> {
 }
 
 /** Every brand, drafts included, for the admin and the catalogue uploader. */
-export async function getBrandsForAdmin(): Promise<{ rows: BrandRow[]; brands: ArchitecturalBrand[] }> {
-  const [rows, images] = await Promise.all([listBrandRows(), brandImages()]);
+export async function getBrandsForAdmin(client: SupabaseClient): Promise<{ rows: BrandRow[]; brands: ArchitecturalBrand[] }> {
+  const [rows, images] = await Promise.all([listBrandRows(client), brandImages()]);
   return { rows, brands: mergeBrands(rows, images) };
 }

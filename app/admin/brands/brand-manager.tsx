@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { brandGroups, type BrandGroupSlug } from "@/lib/architectural-brands";
 import type { BrandRow } from "@/lib/brands/merge";
@@ -52,6 +52,9 @@ export function BrandManager({ initial, builtIn }: { initial: BrandRow[]; builtI
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // Keep the list in step when the server page refreshes with new rows.
+  useEffect(() => { setRows(initial); }, [initial]);
+
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((current) => ({ ...current, [key]: value }));
 
   function startNew() {
@@ -82,14 +85,30 @@ export function BrandManager({ initial, builtIn }: { initial: BrandRow[]; builtI
         sort_order: Number(values.sort_order) || 100
       };
       const row = rows.find((item) => item.slug === editingId);
-      const response = await fetch(editingId && row?.id ? `/api/admin/brands/${row.id}` : "/api/admin/brands", {
-        method: editingId && row?.id ? "PATCH" : "POST",
+      const editing = Boolean(editingId && row?.id);
+      const response = await fetch(editing ? `/api/admin/brands/${row!.id}` : "/api/admin/brands", {
+        method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Could not save this brand.");
-      setMessage(editingId ? "Brand updated." : values.status === "published" ? "Brand published — it is now on the website." : "Brand saved as a draft.");
+      const saved: BrandRow = {
+        id: editing ? row!.id : result.id,
+        slug: editing ? row!.slug : result.slug,
+        name: payload.name,
+        producer: payload.producer,
+        group_slug: payload.group,
+        category: payload.category,
+        summary: payload.summary,
+        applications: payload.applications,
+        status: payload.status,
+        sort_order: payload.sort_order
+      };
+      // Show the saved brand immediately; the refresh below reconciles with
+      // the server without the list appearing to lose it.
+      setRows((current) => editing ? current.map((item) => item.id === saved.id ? saved : item) : [saved, ...current]);
+      setMessage(editing ? "Brand updated." : values.status === "published" ? "Brand published — it is now on the website." : "Brand saved as a draft.");
       setEditingId(null);
       setValues(emptyValues);
       router.refresh();

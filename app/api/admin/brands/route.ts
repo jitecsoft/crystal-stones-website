@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getMediaMember } from "@/lib/media/auth";
 import { canReviewMedia } from "@/lib/media/domain";
 import { brandSlug } from "@/lib/architectural-brands";
+import { brandRowValues } from "@/lib/brands/merge";
 import { brandSaveSchema } from "@/lib/brands/validate";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
 
   const { data: created, error } = await member.supabase
     .from("catalogue_brands")
-    .insert({ ...values, slug, created_by: member.userId })
+    .insert({ ...brandRowValues(values), slug, created_by: member.userId })
     .select("id,slug")
     .single();
 
