@@ -231,18 +231,31 @@ export function brandGroupLabel(group: BrandGroupSlug) {
 }
 
 /** Brands in one material group, in the order they are declared. */
-export function brandsInGroup(group: BrandGroupSlug) {
-  return architecturalBrands.filter((brand) => brand.group === group);
+export function brandsInGroup<T extends { group: BrandGroupSlug }>(group: BrandGroupSlug, brands: T[]) {
+  return brands.filter((brand) => brand.group === group);
 }
 
 /**
  * Brands grouped for menus and listings. Empty groups are dropped, so a group
  * disappears on its own if its last brand is removed.
  */
-export function groupedBrands() {
+export function groupedBrands<T extends { group: BrandGroupSlug }>(brands: T[]) {
   return brandGroups
-    .map((group) => ({ ...group, brands: brandsInGroup(group.slug) }))
+    .map((group) => ({ ...group, brands: brandsInGroup(group.slug, brands) }))
     .filter((group) => group.brands.length > 0);
+}
+
+/** URL-safe brand slug, matching the collection slugs already used on the site. */
+export function brandSlug(name: string) {
+  return name
+    .toLowerCase()
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
 }
 
 /** URL-safe slug for a brand collection name (e.g. "Alcázar" → "alcazar"). */

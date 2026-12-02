@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { architecturalBrands, groupedBrands } from "@/lib/architectural-brands";
+import { architecturalBrands, groupedBrands, type ArchitecturalBrand } from "@/lib/architectural-brands";
 
 // Hover-with-intent timings: a short delay before opening so sweeping the
 // navbar does not flash the panel, and a longer grace period on leave so
@@ -21,13 +21,15 @@ function isActive(pathname: string, href: string) {
  * One hover/focus dropdown in the main navigation. Each dropdown owns its
  * open state so Marble and Architectural surfaces can be opened independently.
  */
-function NavDropdown({ label, menuId, active, children }: { label: string; menuId: string; active?: boolean; children: ReactNode }) {
+function NavDropdown({ label, menuId, active, onOpen, children }: { label: string; menuId: string; active?: boolean; onOpen?: () => void; children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
 
   const clearTimers = useCallback(() => {
     if (openTimer.current) { clearTimeout(openTimer.current); openTimer.current = null; }
@@ -65,6 +67,10 @@ function NavDropdown({ label, menuId, active, children }: { label: string; menuI
   useEffect(() => {
     closeNow();
   }, [pathname, closeNow]);
+
+  useEffect(() => {
+    if (open) onOpenRef.current?.();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -120,6 +126,20 @@ function NavDropdown({ label, menuId, active, children }: { label: string; menuI
 export function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Menus render from the brands compiled into the site, then refresh from the
+  // server the first time the surfaces menu opens, so a brand added in the
+  // admin shows up without waiting for a deploy.
+  const [brands, setBrands] = useState<ArchitecturalBrand[]>(architecturalBrands);
+  const brandsRequested = useRef(false);
+
+  const loadBrands = useCallback(() => {
+    if (brandsRequested.current) return;
+    brandsRequested.current = true;
+    fetch("/api/brands", { headers: { Accept: "application/json" } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (Array.isArray(data?.brands) && data.brands.length) setBrands(data.brands); })
+      .catch(() => { brandsRequested.current = false; });
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -137,6 +157,10 @@ export function Header() {
     document.body.classList.toggle("menu-open", mobileOpen);
     return () => document.body.classList.remove("menu-open");
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) loadBrands();
+  }, [mobileOpen, loadBrands]);
 
   return (
     <header className="site-header">
@@ -165,12 +189,12 @@ export function Header() {
             <p className="nav-dropdown__note">Imported and Indian marble are kept in separate sections so origin and lot documents stay clear.</p>
           </NavDropdown>
 
-          <NavDropdown label="Architectural surfaces" menuId="architectural-surfaces-menu" active={isActive(pathname, "/shop/sintered-stone/")}>
+          <NavDropdown label="Architectural surfaces" menuId="architectural-surfaces-menu" active={isActive(pathname, "/shop/sintered-stone/")} onOpen={loadBrands}>
             <Link className="nav-dropdown__overview" href="/shop/sintered-stone/">
-              <span><strong>Browse all architectural surfaces</strong><small>{architecturalBrands.map((brand) => brand.name).join(" · ")}</small></span>
+              <span><strong>Browse all architectural surfaces</strong><small>{brands.map((brand) => brand.name).join(" · ")}</small></span>
               <span aria-hidden="true">↗</span>
             </Link>
-            {groupedBrands().map((group) => (
+            {groupedBrands(brands).map((group) => (
               <div className="nav-dropdown__group" key={group.slug}>
                 <p className="nav-dropdown__group-title">{group.label}</p>
                 <div className="nav-dropdown__list nav-dropdown__list--compact">
@@ -246,7 +270,7 @@ export function Header() {
 
           <div className="mobile-drawer__brands">
             <p className="mobile-drawer__eyebrow">Surface brands</p>
-            {groupedBrands().map((group) => (
+            {groupedBrands(brands).map((group) => (
               <div className="mobile-drawer__brand-group" key={group.slug}>
                 <span className="mobile-drawer__brand-group-title">{group.label}</span>
                 <div>

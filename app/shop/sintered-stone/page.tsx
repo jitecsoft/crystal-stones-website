@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArchitecturalSurfacesPage } from "@/components/ArchitecturalSurfaces";
+import { getPublishedBrands } from "@/lib/brands/db";
 
 export const metadata: Metadata = {
   title: "Architectural Surface Brands",
@@ -7,6 +8,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop/sintered-stone/" },
 };
 
-export default function Page() {
-  return <ArchitecturalSurfacesPage />;
+// Brands added in the admin appear without a redeploy; a minute of caching
+// keeps the page fast.
+export const revalidate = 60;
+
+export default async function Page() {
+  const brands = await getPublishedBrands();
+  return <ArchitecturalSurfacesPage brands={brands} />;
 }

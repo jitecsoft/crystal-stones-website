@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { architecturalBrands } from "@/lib/architectural-brands";
+import { architecturalBrands, type ArchitecturalBrand } from "@/lib/architectural-brands";
 import { MAX_CATALOGUE_PDF_BYTES, MAX_CATALOGUE_PDF_LABEL } from "@/lib/catalogue-limits";
 import { CatalogueItemsEditor } from "@/components/CatalogueItemsEditor";
 
 type CatalogueRow = { id: string; brand_slug: string; version_label: string; status: string; published_at: string; pdf_path: string };
 
-export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
+export function CatalogueManager({ initial, brands = architecturalBrands }: { initial: CatalogueRow[]; brands?: ArchitecturalBrand[] }) {
   const router = useRouter();
-  const [brandSlug, setBrandSlug] = useState(architecturalBrands[0]?.slug ?? "techlam");
+  const [brandSlug, setBrandSlug] = useState(brands[0]?.slug ?? "techlam");
   const [versionLabel, setVersionLabel] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState("");
@@ -52,7 +52,7 @@ export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
   return (
     <div className="admin-field-grid">
       <form className="admin-field-grid admin-card" onSubmit={submit}>
-        <label>Brand<select value={brandSlug} onChange={(event) => setBrandSlug(event.target.value)}>{architecturalBrands.map((brand) => <option key={brand.slug} value={brand.slug}>{brand.name}</option>)}</select></label>
+        <label>Brand<select value={brandSlug} onChange={(event) => setBrandSlug(event.target.value)}>{brands.map((brand) => <option key={brand.slug} value={brand.slug}>{brand.name}</option>)}</select></label>
         <label>Version label<input value={versionLabel} onChange={(event) => setVersionLabel(event.target.value)} placeholder="2027 general catalogue" maxLength={120} required /></label>
         <label className="admin-field-wide">Notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} maxLength={2000} placeholder="Effective date, source, revisions…" /></label>
         <label className="admin-field-wide">Current items (optional)<textarea value={items} onChange={(event) => setItems(event.target.value)} rows={8} placeholder={"One per line. Collection — Item name | optional detail\nPure — Ice\nBlaze — Snow | new for 2027"} /><small>Anything already on the site but missing here is kept in the archive as discontinued, not deleted.</small></label>
@@ -66,7 +66,7 @@ export function CatalogueManager({ initial }: { initial: CatalogueRow[] }) {
         <h2>Published catalogues</h2>
         {initial.length ? <ul className="admin-catalogue-list">
           {initial.map((row) => <li key={row.id}>
-            <strong>{architecturalBrands.find((brand) => brand.slug === row.brand_slug)?.name ?? row.brand_slug}</strong>
+            <strong>{brands.find((brand) => brand.slug === row.brand_slug)?.name ?? row.brand_slug}</strong>
             <span>{row.version_label} · {row.status} · {new Date(row.published_at).toLocaleDateString()}</span>
             <Link href={`/architectural-surfaces/brands/${row.brand_slug}/`} target="_blank" rel="noreferrer">View brand page ↗</Link>
             <Link href={`/api/admin/catalogues/${row.id}/pdf`} target="_blank" rel="noreferrer">Open PDF privately ↗</Link>

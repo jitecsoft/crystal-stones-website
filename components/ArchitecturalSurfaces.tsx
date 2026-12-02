@@ -13,9 +13,9 @@ function brandEnquiry(brand: ArchitecturalBrand, application?: string) {
   return `/requirement-builder/?${params.toString()}`;
 }
 
-export function ArchitecturalSurfacesPage() {
+export function ArchitecturalSurfacesPage({ brands = architecturalBrands }: { brands?: ArchitecturalBrand[] }) {
   return <main className="architectural-page">
-    <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Architectural Surface Brands", description: "Explore manufacturer brand references for architectural surfaces. Current Crystal Stones supply relationship and product availability are confirmed on enquiry.", url: `${siteUrl}/shop/sintered-stone/`, mainEntity: { "@type": "ItemList", itemListElement: architecturalBrands.map((brand, index) => ({ "@type": "ListItem", position: index + 1, name: brand.name, url: `${siteUrl}${brand.href}` })) } }} />
+    <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Architectural Surface Brands", description: "Explore manufacturer brand references for architectural surfaces. Current Crystal Stones supply relationship and product availability are confirmed on enquiry.", url: `${siteUrl}/shop/sintered-stone/`, mainEntity: { "@type": "ItemList", itemListElement: brands.map((brand, index) => ({ "@type": "ListItem", position: index + 1, name: brand.name, url: `${siteUrl}${brand.href}` })) } }} />
     <section className="page-hero architectural-hero">
       <div className="breadcrumb"><Link href="/">Home</Link> / Architectural surfaces</div>
       <p className="eyebrow">A considered brand library</p>
@@ -29,7 +29,7 @@ export function ArchitecturalSurfacesPage() {
     <section className="brand-library" aria-labelledby="brand-library-title">
       <div className="section-shell">
         <div className="section-intro"><div><p className="eyebrow">Manufacturer references</p><h2 id="brand-library-title">Find a brand direction.</h2></div><p>Brand names identify the manufacturer or range. They do not imply Crystal Stones authorization, current stock or a particular product specification.</p></div>
-        <div className="brand-grid">{architecturalBrands.map((brand, index) => <article className="brand-card" key={brand.slug}>
+        <div className="brand-grid">{brands.map((brand, index) => <article className="brand-card" key={brand.slug}>
           <Link className="brand-card__media" href={brand.href} aria-label={`Explore ${brand.name}`}>
             <Image src={brand.image.src} alt={brand.image.alt} fill sizes="(max-width: 900px) 100vw, 50vw" />
             <span className="brand-card__badge">{brand.name}</span>
