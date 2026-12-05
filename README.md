@@ -32,6 +32,8 @@ Hostinger does **not** serve a new commit until its Node.js app rebuilds. After 
 2. Run **Deploy / Pull latest** (or wait for the Git auto-deploy job) and watch the build log.
 3. Confirm the deployment picked up the new commit before testing the site.
 
+The production build does not call Google Fonts. The display and sans files are committed in `app/fonts/` and loaded with `next/font/local`, so a build succeeds even when the server cannot reach `fonts.googleapis.com`.
+
 Environment variables the running app needs:
 
 - `NEXT_PUBLIC_SITE_URL=https://crystalstones.co.in`

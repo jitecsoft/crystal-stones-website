@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./redesign.css";
 import { Header } from "@/components/Header";
@@ -7,16 +7,20 @@ import { Footer } from "@/components/Footer";
 import { AgentTools } from "@/components/AgentTools";
 import { siteUrl } from "@/lib/site";
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+// Fonts are committed with the site so a production build never depends on
+// reaching Google Fonts. The files are the same Latin subsets the site served
+// before, so rendering is unchanged.
+const display = localFont({
+  src: [
+    { path: "./fonts/cormorant-garamond-latin.woff2", weight: "300 600", style: "normal" },
+    { path: "./fonts/cormorant-garamond-italic-latin.woff2", weight: "300 600", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Manrope({
-  subsets: ["latin"],
+const sans = localFont({
+  src: [{ path: "./fonts/manrope-latin.woff2", weight: "200 800", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
 });

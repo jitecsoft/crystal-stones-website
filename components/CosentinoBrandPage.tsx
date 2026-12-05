@@ -65,6 +65,8 @@ export function CosentinoBrandPage({ brand }: { brand: ArchitecturalBrand }) {
       </div>
     </section>
 
+    <BrandCataloguePanel brandSlug={brand.slug} brandName={brand.name} />
+
     <section className="cos-directions" id="directions" aria-labelledby="cos-directions-title">
       <div className="section-shell">
         <div className="cos-section-head"><p className="eyebrow">Current directions</p><h2 id="cos-directions-title">A closer look at <em>{brand.name}.</em></h2><p>Names published in Cosentino&apos;s public catalogue, shown here for discovery. Confirm the current range, specification and availability for your project.</p></div>
@@ -87,8 +89,6 @@ export function CosentinoBrandPage({ brand }: { brand: ArchitecturalBrand }) {
         </Link>)}</div>
       </div>
     </section>
-
-    <BrandCataloguePanel brandSlug={brand.slug} brandName={brand.name} />
 
     <section className="cos-closing">
       <div className="section-shell cos-closing__inner">

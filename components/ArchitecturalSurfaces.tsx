@@ -63,6 +63,7 @@ export function ArchitecturalBrandPage({ brand }: { brand: ArchitecturalBrand })
         <div className="hero-actions"><Link className="button button-dark" href={brandEnquiry(brand)}>Request range &amp; availability <span aria-hidden="true">↗</span></Link></div>
       </div><div className="brand-detail-hero__aside"><figure className="brand-detail-hero__image"><Image src={brand.image.src} alt={brand.image.alt} fill sizes="(max-width: 900px) 100vw, 45vw" /></figure></div></div>
     </section>
+    <BrandCataloguePanel brandSlug={brand.slug} brandName={brand.name} />
     {brand.collections && brand.collections.length > 0 && (() => {
       const ranges = brand.collections.filter((collection) => collection.colours && collection.colours.length > 0);
       const singles = brand.collections.filter((collection) => !(collection.colours && collection.colours.length > 0));
@@ -84,7 +85,6 @@ export function ArchitecturalBrandPage({ brand }: { brand: ArchitecturalBrand })
         </div>
       </section>;
     })()}
-    <BrandCataloguePanel brandSlug={brand.slug} brandName={brand.name} />
     <section className="brand-applications"><div className="section-shell"><div className="section-intro"><div><p className="eyebrow">A project-led enquiry</p><h2>What will the surface do?</h2></div><p>Application choices are enquiry prompts, not a guarantee of suitability. Check each product’s manufacturer documentation and fabrication requirements.</p></div><div className="brand-application-links">{brand.applications.map((application, index) => <Link key={application} href={brandEnquiry(brand, application)}><span>0{index + 1}</span><strong>{application}</strong><b aria-hidden="true">↗</b></Link>)}</div></div></section>
     <p className="catalogue-disclosure brand-detail-disclosure">Brand names are used for identification and discovery. This page does not claim authorization, current stock, pricing or supply terms from the manufacturer.</p>
   </main>;
