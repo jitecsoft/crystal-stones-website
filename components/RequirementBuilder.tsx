@@ -1,206 +1,236 @@
 'use client';
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { colours, families } from "@/lib/materials";
+import {
+  SQFT_PER_SQM,
+  applicationOptions,
+  areaSqft,
+  areaTotals,
+  areaUnitLabel,
+  audiences,
+  buildEnquiryPayload,
+  destinations,
+  finishes,
+  hasValidQuantity,
+  initialRequirementForm,
+  newArea,
+  resinProcesses,
+  resinTreatments,
+  resolveApplication,
+  resolveColour,
+  resolveFinish,
+  resolveMaterial,
+  sizePresets,
+  stepLabels,
+  supplyFormats,
+  thicknessOptions,
+  timelines,
+  type AreaUnit,
+  type ProjectArea,
+  type RequirementForm
+} from "@/lib/requirement-brief";
 
-type ProjectArea = {
-  id: string;
-  application: string;
-  material: string;
-  stoneName: string;
-  colour: string;
-  finish: string;
-  area: string;
-  unit: "sqft" | "sqm";
-};
-
-type FormState = {
-  audience: string; material: string; stoneName: string; colour: string; application: string;
-  areas: ProjectArea[];
-  area: string; unit: "sqft" | "sqm"; waste: number; supplyFormat: string; thickness: string;
-  resinTreatment: string; resinProcess: string;
-  finish: string; sizePreset: string; customLength: string; customWidth: string; pieceQuantity: string;
-  destination: string; timeline: string; name: string; company: string; phone: string; email: string;
-  projectLocation: string; notes: string;
-};
-
-const applicationOptions = [
-  "Kitchen countertop",
-  "Flooring",
-  "Staircase",
-  "Wall cladding / feature wall",
-  "Bathroom / vanity",
-  "Facade / exterior",
-  "Furniture / bespoke work",
-  "Other"
-];
-
-const initial: FormState = {
-  audience: "Trade / commercial project", material: "Marble", stoneName: "", colour: "White",
-  application: "Flooring",
-  areas: [{ id: "flooring", application: "Flooring", material: "Marble", stoneName: "", colour: "White", finish: "Polished", area: "", unit: "sqft" }],
-  area: "", unit: "sqft", waste: 10, supplyFormat: "Cut-to-size",
-  thickness: "18 mm", resinTreatment: "Not sure / advise me", resinProcess: "",
-  finish: "Polished", sizePreset: "Custom / not sure", customLength: "", customWidth: "",
-  pieceQuantity: "", destination: "India", timeline: "Within 1–3 months", name: "", company: "",
-  phone: "", email: "", projectLocation: "", notes: ""
-};
-
-const stepLabels = ["Material", "Quantity & finish", "Project & contact"];
-const applications = [...applicationOptions, "Multiple applications"];
-const finishes = ["Polished", "Honed / matte", "Leathered / textured", "Brushed / other", "Not decided"];
-const audiences = ["Trade / commercial project", "Home / renovation", "Stone dealer / bulk purchase"];
-const thicknessOptions = ["Not sure / advise me", "6 mm", "12 mm", "15 mm", "16 mm", "17 mm", "18 mm", "20 mm", "30 mm", "Other"];
-const resinTreatments = [
-  "Not sure / advise me",
-  "No resin treatment",
-  "Hand-applied resin (manual resin treatment)",
-  "Factory resin treatment (plant-applied)"
-];
-const resinProcesses = ["Surface resin coating", "Vacuum resin impregnation", "Resin with mesh reinforcement"];
-
-function areaId(application: string) {
-  return application.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-}
-
-function newArea(application: string, source: Pick<ProjectArea, "material" | "stoneName" | "colour" | "finish" | "unit">): ProjectArea {
-  return {
-    id: areaId(application),
-    application,
-    material: source.material,
-    stoneName: source.stoneName,
-    colour: source.colour,
-    finish: source.finish,
-    area: "",
-    unit: source.unit
-  };
-}
+const formatNumber = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 1 });
 
 export function RequirementBuilder() {
-  const [form, setForm] = useState<FormState>(initial);
+  const [form, setForm] = useState<RequirementForm>(initialRequirementForm);
   const [step, setStep] = useState(1);
+  const [areaIndex, setAreaIndex] = useState(0);
+  const [showTech, setShowTech] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState<{ reference: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const areaHeadingRef = useRef<HTMLHeadingElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const focusAreaRef = useRef(false);
+  const hasMounted = useRef(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const material = params.get("material");
-    const colour = params.get("colour");
-    const stone = params.get("stone");
-    const application = params.get("application");
-    const finish = params.get("finish");
-    const notes = params.get("notes");
-    if (material || colour || stone || application || finish || notes) setForm((f) => {
-      const next = {
-        ...f,
-        ...(material && families.includes(material) ? { material } : {}),
-        ...(colour && colours.includes(colour) ? { colour } : {}),
+    const rawMaterial = params.get("material");
+    const rawColour = params.get("colour");
+    const rawStone = params.get("stone");
+    const rawApplication = params.get("application");
+    const rawFinish = params.get("finish");
+    const rawNotes = params.get("notes");
+    if (!rawMaterial && !rawColour && !rawStone && !rawApplication && !rawFinish && !rawNotes) return;
+
+    const material = resolveMaterial(rawMaterial);
+    const colour = resolveColour(rawColour);
+    const finish = resolveFinish(rawFinish);
+    const application = resolveApplication(rawApplication);
+    const stone = rawStone?.trim() || "";
+    const notes = rawNotes || "";
+
+    setForm((current) => {
+      const next: RequirementForm = {
+        ...current,
+        ...(material ? { material } : {}),
+        ...(colour ? { colour } : {}),
         ...(stone ? { stoneName: stone } : {}),
-        ...(application && applications.includes(application) ? { application } : {}),
-        ...(finish && finishes.includes(finish) ? { finish } : {}),
-        ...(notes ? { notes } : {}),
+        ...(finish ? { finish } : {}),
+        ...(notes ? { notes } : {})
       };
-      let areas = f.areas.map((area) => ({
+      let areas = current.areas.map((area) => ({
         ...area,
-        ...(material && families.includes(material) ? { material } : {}),
-        ...(colour && colours.includes(colour) ? { colour } : {}),
+        ...(material ? { material } : {}),
+        ...(colour ? { colour } : {}),
         ...(stone ? { stoneName: stone } : {}),
-        ...(finish && finishes.includes(finish) ? { finish } : {}),
+        ...(finish ? { finish } : {})
       }));
-      if (application && applicationOptions.includes(application)) {
+      if (application) {
         const existing = areas.find((area) => area.application === application);
         areas = [existing ?? newArea(application, next)];
       }
       return { ...next, areas };
     });
+    if (application) setAreaIndex(0);
   }, []);
 
   useEffect(() => {
-    if (!success) stepHeadingRef.current?.focus();
+    if (success) {
+      successHeadingRef.current?.focus();
+      return;
+    }
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
+    stepHeadingRef.current?.focus();
   }, [step, success]);
 
-  const measuredArea = Math.max(0, Number(form.area) || 0);
-  const areaSqft = form.unit === "sqm" ? measuredArea * 10.7639104167 : measuredArea;
-  const orderSqft = areaSqft * (1 + form.waste / 100);
-  const orderSqm = orderSqft / 10.7639104167;
-  const areaValid = form.area.trim() !== "" && Number.isFinite(Number(form.area)) && Number(form.area) > 0;
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  useEffect(() => {
+    if (step === 2 && focusAreaRef.current) {
+      focusAreaRef.current = false;
+      areaHeadingRef.current?.focus();
+    }
+  }, [areaIndex, step]);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
+  const safeAreaIndex = Math.min(areaIndex, Math.max(0, form.areas.length - 1));
+  const activeArea = form.areas[safeAreaIndex];
+  const totals = areaTotals(form.areas);
+  const remainingUnmeasured = form.areas.length - totals.counted.length;
+  const orderSqft = totals.totalSqft * (1 + form.waste / 100);
+  const orderSqm = orderSqft / SQFT_PER_SQM;
+
+  const update = <K extends keyof RequirementForm>(key: K, value: RequirementForm[K]) =>
+    setForm((current) => ({ ...current, [key]: value }));
 
   // Top-level material and stone name act as defaults for the selected areas.
   // Editing them updates only areas still using the previous default, so a
   // per-area override is never silently overwritten.
-  const setPrimaryMaterial = (value: string) => setForm((f) => ({
-    ...f,
+  const setPrimaryMaterial = (value: string) => setForm((current) => ({
+    ...current,
     material: value,
-    areas: f.areas.map((area) => area.material === f.material ? { ...area, material: value } : area),
+    areas: current.areas.map((area) => area.material === current.material ? { ...area, material: value } : area)
   }));
-  const setPrimaryStone = (value: string) => setForm((f) => ({
-    ...f,
+
+  const setPrimaryStone = (value: string) => setForm((current) => ({
+    ...current,
     stoneName: value,
-    areas: f.areas.map((area) => area.stoneName === f.stoneName ? { ...area, stoneName: value } : area),
+    areas: current.areas.map((area) => area.stoneName === current.stoneName ? { ...area, stoneName: value } : area)
   }));
 
-  const toggleArea = (application: string) => setForm((f) => {
-    const existing = f.areas.some((area) => area.application === application);
-    const areas = existing
-      ? f.areas.filter((area) => area.application !== application)
-      : [...f.areas, newArea(application, f)];
-    return { ...f, areas };
-  });
-  const updateArea = (id: string, patch: Partial<ProjectArea>) => setForm((f) => ({
-    ...f,
-    areas: f.areas.map((area) => area.id === id ? { ...area, ...patch } : area),
+  const toggleArea = (application: string) => {
+    setError("");
+    const existingIndex = form.areas.findIndex((area) => area.application === application);
+    if (existingIndex >= 0) {
+      const nextAreas = form.areas.filter((area) => area.application !== application);
+      setForm((current) => ({ ...current, areas: nextAreas }));
+      setAreaIndex((current) => {
+        if (!nextAreas.length) return 0;
+        if (existingIndex < current) return current - 1;
+        return Math.min(current, nextAreas.length - 1);
+      });
+    } else {
+      setForm((current) => ({ ...current, areas: [...current.areas, newArea(application, current)] }));
+    }
+  };
+
+  const updateArea = (id: string, patch: Partial<ProjectArea>) => setForm((current) => ({
+    ...current,
+    areas: current.areas.map((area) => area.id === id ? { ...area, ...patch } : area)
   }));
 
-  const areaNames = form.areas.map((area) => area.application);
-  const materials = [...new Set(form.areas.map((area) => area.material))];
-  const areaColours = [...new Set(form.areas.map((area) => area.colour))];
-  const areaFinishes = [...new Set(form.areas.map((area) => area.finish))];
-  const uniqueValue = (values: string[], fallback: string) => values.length === 1 ? values[0] : values.length > 1 ? "Mixed" : fallback;
+  const switchAreaUnit = (area: ProjectArea, nextUnit: AreaUnit) => {
+    if (area.unit === nextUnit) return;
+    const value = Number(area.area);
+    let nextArea = area.area;
+    if (area.area.trim() !== "" && Number.isFinite(value) && value > 0) {
+      const sqft = areaSqft(area);
+      const converted = nextUnit === "sqm" ? sqft / SQFT_PER_SQM : sqft;
+      nextArea = String(nextUnit === "sqm" ? Math.round(converted * 100) / 100 : Math.round(converted * 10) / 10);
+    }
+    updateArea(area.id, { unit: nextUnit, area: nextArea });
+  };
 
-  const summary = useMemo<[string, string, boolean?][]>(() => {
-    const summaryMaterials = [...new Set(form.areas.map((area) => area.material))];
-    return [
-      ["Buyer", form.audience],
-      ["Material", summaryMaterials.length === 1 ? summaryMaterials[0] : summaryMaterials.length > 1 ? "Mixed" : form.material],
-      ["Areas and preferences", form.areas.map((area) => `${area.application}: ${area.material}${area.stoneName ? ` (${area.stoneName})` : ""}, ${area.colour}, ${area.finish}${area.area ? `, ${area.area} ${area.unit}` : ""}`).join("; ") || "Not selected", true],
-      ["Measured area", areaValid ? `${measuredArea.toLocaleString("en-IN")} ${form.unit}` : "Not entered"],
-      ["Estimated order area", areaValid ? `${orderSqft.toLocaleString("en-IN", { maximumFractionDigits: 1 })} sq ft / ${orderSqm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} m²` : "Not calculated"],
-      ["Supply format", form.supplyFormat], ["Thickness", form.thickness], ["Resin treatment", form.resinTreatment],
-      ...(form.resinProcess ? [["Resin process", form.resinProcess] as [string, string]] : []),
-      ["Dimensions", form.sizePreset === "Custom dimensions" ? `${form.customLength || "?"} × ${form.customWidth || "?"} mm` : form.sizePreset],
-      ["Piece quantity", form.pieceQuantity || "Calculate / advise"], ["Destination", form.destination], ["Timeline", form.timeline]
-    ];
-  }, [form, areaValid, measuredArea, orderSqft, orderSqm]);
+  const goToStep = (target: number) => {
+    if (target >= step) return;
+    setError("");
+    setStep(target);
+  };
 
-  const asideSummary = [
-    ["Areas", areaNames.length ? areaNames.join(", ") : "Not selected"],
-    ["Material", uniqueValue(materials, form.material)],
-    ["Colour", uniqueValue(areaColours, form.colour)],
-    ["Area", areaValid ? `${measuredArea.toLocaleString("en-IN")} ${form.unit}` : form.pieceQuantity || "To be advised"],
-    ["Thickness", form.thickness],
-    ["Resin", form.resinTreatment.startsWith("Not sure") ? "To be advised" : form.resinTreatment.replace(" (manual resin treatment)", "").replace(" (plant-applied)", "")],
-    ["Finish", uniqueValue(areaFinishes, form.finish)],
-    ["Timeline", form.timeline],
-  ];
+  const goToArea = (index: number) => {
+    setError("");
+    focusAreaRef.current = true;
+    setAreaIndex(index);
+  };
 
   const goNext = () => {
     setError("");
-    if (step === 1 && !form.material) return setError("Choose a material type or select the option for guidance.");
-    if (step === 1 && !form.areas.length) return setError("Select at least one area that needs stone.");
-    const invalidArea = form.areas.find((area) => area.area.trim() !== "" && !(Number(area.area) > 0));
-    if (step === 1 && invalidArea) return setError(`Enter a valid approximate area for ${invalidArea.application}, or leave it blank.`);
-    if (step === 2 && !areaValid && !form.pieceQuantity.trim()) return setError("Enter a measured area or a known piece/slab quantity to continue.");
-    setStep((s) => Math.min(3, s + 1));
+    if (step === 1) {
+      if (!form.material) return setError("Choose a material type or select the option for guidance.");
+      if (!form.areas.length) return setError("Select at least one space that needs stone.");
+      setAreaIndex((current) => Math.min(current, form.areas.length - 1));
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      const invalidIndex = form.areas.findIndex((area) => area.area.trim() !== "" && !(Number(area.area) > 0));
+      if (invalidIndex >= 0) {
+        const invalid = form.areas[invalidIndex];
+        setAreaIndex(invalidIndex);
+        return setError(`Enter a valid approximate area for ${invalid.application}, or leave it blank.`);
+      }
+      setStep(3);
+      return;
+    }
+    if (step === 3) setStep(4);
   };
 
   const goBack = () => {
     setError("");
-    setStep((s) => Math.max(1, s - 1));
+    setStep((current) => Math.max(1, current - 1));
+  };
+
+  const previousArea = () => {
+    if (safeAreaIndex > 0) goToArea(safeAreaIndex - 1);
+  };
+
+  const nextArea = () => {
+    setError("");
+    if (!activeArea) return;
+    if (activeArea.area.trim() !== "" && !(Number(activeArea.area) > 0)) {
+      return setError(`Enter a valid approximate area for ${activeArea.application}, or leave it blank.`);
+    }
+    if (safeAreaIndex < form.areas.length - 1) goToArea(safeAreaIndex + 1);
+  };
+
+  const editArea = (id: string) => {
+    const index = form.areas.findIndex((area) => area.id === id);
+    setError("");
+    focusAreaRef.current = true;
+    setAreaIndex(index >= 0 ? index : 0);
+    setStep(2);
   };
 
   const submit = async () => {
@@ -210,39 +240,24 @@ export function RequirementBuilder() {
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError("Enter a valid email address or leave email blank and provide a phone number.");
     setBusy(true);
     try {
-      const primary = form.areas[0];
       const response = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          material: primary?.material || form.material,
-          stoneName: primary ? primary.stoneName : form.stoneName,
-          colour: primary?.colour || form.colour,
-          finish: primary?.finish || form.finish,
-          application: form.areas.length > 1 ? "Multiple applications" : primary?.application || form.application,
-          areas: form.areas,
-          measuredArea: areaValid ? measuredArea : null,
-          measuredUnit: form.unit,
-          measuredAreaSqft: areaValid ? areaSqft : null,
-          wastagePercent: form.waste,
-          estimatedOrderAreaSqft: areaValid ? orderSqft : null,
-          estimatedOrderAreaSqm: areaValid ? orderSqm : null,
-          summary: Object.fromEntries(summary.map(([label, value]) => [label, value])),
-          sourcePath: window.location.pathname
-        })
+        body: JSON.stringify(buildEnquiryPayload(form, window.location.pathname))
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "We could not submit your request. Please try again.");
       setSuccess({ reference: data.reference });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
-    } finally { setBusy(false); }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (step < 3) goNext();
+    if (step < stepLabels.length) goNext();
     else void submit();
   };
 
@@ -258,7 +273,7 @@ export function RequirementBuilder() {
 
   if (success) return <div className="form-success">
     <p className="eyebrow">Requirement received</p>
-    <h2>Thank you. Your brief is ready for review.</h2>
+    <h2 ref={successHeadingRef} tabIndex={-1}>Thank you. Your brief is ready for review.</h2>
     <p>Reference: <strong>{success.reference}</strong> <button className="text-button" type="button" onClick={copyReference}>{copied ? "Copied" : "Copy reference"}</button></p>
     <p>Keep this reference for follow-up. The Crystal Stones team will contact you using the details provided.</p>
     <div className="builder-success__next">
@@ -271,102 +286,216 @@ export function RequirementBuilder() {
 
   return <div className="builder-shell">
     <div className="builder-panel">
-      <div className="stepper" aria-label="Requirement steps">
-        {stepLabels.map((label, i) => {
-          const number = i + 1;
-          return <div className={`step ${step === number ? "active" : ""} ${step > number ? "complete" : ""}`} key={label} aria-current={step === number ? "step" : undefined}>
-            <span className="step-number">{step > number ? "✓" : number}</span><span>{label}</span>
-          </div>;
+      <ol className="stepper" aria-label="Project brief steps">
+        {stepLabels.map((label, index) => {
+          const number = index + 1;
+          const active = step === number;
+          const complete = step > number;
+          return <li key={label}>
+            <button
+              type="button"
+              className={`step ${active ? "active" : ""} ${complete ? "complete" : ""}`}
+              aria-current={active ? "step" : undefined}
+              disabled={!complete}
+              onClick={() => complete && goToStep(number)}
+            >
+              <span className="step-number">{complete ? "✓" : number}</span><span>{label}</span>
+            </button>
+          </li>;
         })}
-      </div>
+      </ol>
 
       <form onSubmit={handleSubmit} noValidate {...({ toolname: "crystal_stones_requirement_brief", tooldescription: "Build a structured stone requirement brief with material, application, area and timing for a Crystal Stones quotation." } as Record<string, string>)}>
-        {error && <div className="form-error" role="alert">{error}</div>}
+        {error && <div className="form-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</div>}
 
         {step === 1 && <div className="form-section">
-          <h2 ref={stepHeadingRef} tabIndex={-1}>Choose your material direction.</h2>
-          <p className="form-help">Pick what you know today. Exact product and availability can be confirmed later. You can choose a different material, colour and finish for each space.</p>
+          <h2 ref={stepHeadingRef} tabIndex={-1}>Start with the project and the spaces.</h2>
+          <p className="form-help">Pick what you know today. You can choose a different material, colour and finish for every space — you&apos;ll set each one up next.</p>
           <div className="form-grid">
             <fieldset className="field full form-fieldset">
               <legend>Who is this requirement for? *</legend>
-              <div className="choice-grid">{audiences.map((value, i) => <div className="choice" key={value}><input type="radio" name="audience" id={`aud-${i}`} checked={form.audience === value} onChange={() => update("audience", value)} /><label htmlFor={`aud-${i}`}>{value}</label></div>)}</div>
+              <div className="choice-grid">{audiences.map((value, index) => <div className="choice" key={value}><input type="radio" name="audience" id={`aud-${index}`} checked={form.audience === value} onChange={() => update("audience", value)} /><label htmlFor={`aud-${index}`}>{value}</label></div>)}</div>
             </fieldset>
-            <div className="field"><label htmlFor="material">Material type *</label><select id="material" value={form.material} onChange={(e) => setPrimaryMaterial(e.target.value)}>{families.map((v) => <option key={v}>{v}</option>)}</select></div>
-            <div className="field"><label htmlFor="stone-name">Specific stone / product name</label><input id="stone-name" value={form.stoneName} onChange={(e) => setPrimaryStone(e.target.value)} placeholder="Name or code, if known" /></div>
+            <div className="field"><label htmlFor="material">Material type *</label><select id="material" value={form.material} onChange={(event) => setPrimaryMaterial(event.target.value)}>{families.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">A starting direction — each space can be changed next.</small></div>
+            <div className="field"><label htmlFor="stone-name">Specific stone / product name</label><input id="stone-name" value={form.stoneName} onChange={(event) => setPrimaryStone(event.target.value)} placeholder="Name or code, if known" /></div>
             <fieldset className="field full form-fieldset">
-              <legend>Which areas need stone? Select all that apply. *</legend>
-              <div className="choice-grid">{applicationOptions.map((application, i) => {
+              <legend>Which spaces need stone? Select all that apply. *</legend>
+              <div className="choice-grid">{applicationOptions.map((application, index) => {
                 const checked = form.areas.some((area) => area.application === application);
-                return <div className="choice" key={application}><input type="checkbox" id={`area-choice-${i}`} checked={checked} onChange={() => toggleArea(application)} /><label htmlFor={`area-choice-${i}`}>{application}</label></div>;
+                return <div className="choice choice--check" key={application}><input type="checkbox" id={`area-choice-${index}`} checked={checked} onChange={() => toggleArea(application)} /><label htmlFor={`area-choice-${index}`}>{application}</label></div>;
               })}</div>
+              <p className="brief-note" role="status">{form.areas.length ? `${form.areas.length} ${form.areas.length === 1 ? "space" : "spaces"} selected: ${form.areas.map((area) => area.application).join(", ")}.` : "Select at least one space to continue."}</p>
             </fieldset>
-            {form.areas.length > 0 && <div className="field full"><p className="form-help" style={{ margin: 0 }}>Set a separate material, stone name, colour, finish and approximate area for each selected space.</p></div>}
-            {form.areas.map((area) => <fieldset className="field full form-fieldset area-preference" key={area.id}>
-              <legend>{area.application} preferences</legend>
-              <div className="form-grid">
-                <div className="field"><label htmlFor={`area-material-${area.id}`}>Material</label><select id={`area-material-${area.id}`} value={area.material} onChange={(e) => updateArea(area.id, { material: e.target.value })}>{families.map((v) => <option key={v}>{v}</option>)}</select></div>
-                <div className="field"><label htmlFor={`area-stone-${area.id}`}>Stone / product name</label><input id={`area-stone-${area.id}`} value={area.stoneName} onChange={(e) => updateArea(area.id, { stoneName: e.target.value })} placeholder="Optional name or code" /></div>
-                <div className="field"><label htmlFor={`area-colour-${area.id}`}>Preferred colour</label><select id={`area-colour-${area.id}`} value={area.colour} onChange={(e) => updateArea(area.id, { colour: e.target.value })}>{colours.map((v) => <option key={v}>{v}</option>)}</select></div>
-                <div className="field"><label htmlFor={`area-finish-${area.id}`}>Preferred finish</label><select id={`area-finish-${area.id}`} value={area.finish} onChange={(e) => updateArea(area.id, { finish: e.target.value })}>{finishes.map((v) => <option key={v}>{v}</option>)}</select></div>
-                <div className="field"><label htmlFor={`area-quantity-${area.id}`}>Approximate area</label><input id={`area-quantity-${area.id}`} type="number" min="0" step="any" value={area.area} onChange={(e) => updateArea(area.id, { area: e.target.value })} placeholder="Optional" /></div>
-                <div className="field"><label htmlFor={`area-unit-${area.id}`}>Area unit</label><select id={`area-unit-${area.id}`} value={area.unit} onChange={(e) => updateArea(area.id, { unit: e.target.value as ProjectArea["unit"] })}><option value="sqft">Square feet (sq ft)</option><option value="sqm">Square metres (m²)</option></select></div>
-              </div>
-            </fieldset>)}
-            <div className="field full"><label htmlFor="notes-first">Reference / design notes (optional)</label><textarea id="notes-first" value={form.notes} onChange={(e) => update("notes", e.target.value)} placeholder="Describe the look you want or any drawing/reference you can share later." /></div>
           </div>
         </div>}
 
-        {step === 2 && <div className="form-section">
-          <h2 ref={stepHeadingRef} tabIndex={-1}>Define area and supply details.</h2>
-          <p className="form-help">Area estimates help start the quotation. Final order quantity depends on slab yield, cutting layout and project details.</p>
-          <div className="form-grid">
-            <div className="field"><label htmlFor="area">Measured area</label><input id="area" type="number" min="0" step="any" value={form.area} onChange={(e) => update("area", e.target.value)} placeholder="e.g. 1000" /></div>
-            <div className="field"><label htmlFor="unit">Area unit</label><select id="unit" value={form.unit} onChange={(e) => update("unit", e.target.value as FormState["unit"])}><option value="sqft">Square feet (sq ft)</option><option value="sqm">Square metres (m²)</option></select></div>
-            <div className="field full"><label htmlFor="waste">Cutting / wastage allowance: {form.waste}%</label><input id="waste" type="range" min="0" max="20" step="5" value={form.waste} onChange={(e) => update("waste", Number(e.target.value))} /><div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--muted)" }}><span>0%</span><span>10%</span><span>20%</span></div></div>
-            <div className="field full"><div className="qty-result"><span>Estimated material area including allowance</span><strong>{areaValid ? `${orderSqft.toLocaleString("en-IN", { maximumFractionDigits: 1 })} sq ft` : "Enter area or quantity"}</strong>{areaValid && <span>≈ {orderSqm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} m² · measured area: {measuredArea.toLocaleString("en-IN")} {form.unit}</span>}</div></div>
-            <div className="field"><label htmlFor="format">Supply format</label><select id="format" value={form.supplyFormat} onChange={(e) => update("supplyFormat", e.target.value)}>{["Full slabs", "Tiles", "Cut-to-size", "Not sure / advise me"].map((v) => <option key={v}>{v}</option>)}</select></div>
-            <div className="field"><label htmlFor="thickness">Thickness</label><select id="thickness" value={form.thickness} onChange={(e) => update("thickness", e.target.value)}>{thicknessOptions.map((v) => <option key={v}>{v}</option>)}</select><small className="field-hint">Slab thicknesses vary by stone and lot — 15–20 mm is typical for marble slabs.</small></div>
-            <div className="field"><label htmlFor="resin">Resin treatment</label><select id="resin" value={form.resinTreatment} onChange={(e) => update("resinTreatment", e.target.value)}>{resinTreatments.map((v) => <option key={v}>{v}</option>)}</select><small className="field-hint">Resin fills cracks, fissures and surface voids. Hand-applied resin is done manually on the slab; factory resin is applied in a processing plant.</small></div>
-            {form.resinTreatment.startsWith("Factory") && <div className="field"><label htmlFor="resin-process">Factory resin process (if known)</label><select id="resin-process" value={form.resinProcess} onChange={(e) => update("resinProcess", e.target.value)}><option value="">Not specified / confirm with the team</option>{resinProcesses.map((v) => <option key={v}>{v}</option>)}</select><small className="field-hint">Factory resin does not automatically mean vacuum treatment — the exact process is confirmed per lot.</small></div>}
-            <div className="field"><label htmlFor="size">Piece / slab dimensions</label><select id="size" value={form.sizePreset} onChange={(e) => update("sizePreset", e.target.value)}>{["Custom / not sure", "Large slabs", "600 × 600 mm tiles", "600 × 1200 mm tiles", "Custom dimensions"].map((v) => <option key={v}>{v}</option>)}</select></div>
-            {form.sizePreset === "Custom dimensions" && <><div className="field"><label htmlFor="length">Length (mm)</label><input id="length" type="number" min="1" value={form.customLength} onChange={(e) => update("customLength", e.target.value)} /></div><div className="field"><label htmlFor="width">Width (mm)</label><input id="width" type="number" min="1" value={form.customWidth} onChange={(e) => update("customWidth", e.target.value)} /></div></>}
-            <div className="field full"><label htmlFor="piece-qty">Known number of slabs / tiles / pieces (optional)</label><input id="piece-qty" value={form.pieceQuantity} onChange={(e) => update("pieceQuantity", e.target.value)} placeholder="e.g. 24 slabs, 180 tiles, or leave blank" /></div>
+        {step === 2 && activeArea && <div className="form-section">
+          <h2 ref={stepHeadingRef} tabIndex={-1}>Set the stone for each space.</h2>
+          <p className="form-help">Go through your selected spaces one at a time. Each space keeps its own material, colour, finish and quantity.</p>
+          <div className="area-tabs" role="group" aria-label="Selected spaces">
+            {form.areas.map((area, index) => <button
+              type="button"
+              key={area.id}
+              className="area-tab"
+              aria-current={index === safeAreaIndex ? "true" : undefined}
+              onClick={() => goToArea(index)}
+            >
+              <span className="area-tab__number">{index + 1}</span><span>{area.application}</span>
+            </button>)}
+          </div>
+
+          <div className="area-editor">
+            <div className="area-editor__head">
+              <div>
+                <p className="eyebrow">Area {safeAreaIndex + 1} of {form.areas.length}</p>
+                <h3 ref={areaHeadingRef} tabIndex={-1}>{activeArea.application}</h3>
+              </div>
+              <span className="area-editor__badge">{activeArea.material} · {activeArea.colour}</span>
+            </div>
+            <p className="area-editor__hint">Choose the stone and approximate quantity for this space only.</p>
+            <div className="form-grid">
+              <div className="field"><label htmlFor={`area-material-${activeArea.id}`}>Material category</label><select id={`area-material-${activeArea.id}`} value={activeArea.material} onChange={(event) => updateArea(activeArea.id, { material: event.target.value })}>{families.map((value) => <option key={value}>{value}</option>)}</select></div>
+              <div className="field"><label htmlFor={`area-stone-${activeArea.id}`}>Named stone / product (if known)</label><input id={`area-stone-${activeArea.id}`} value={activeArea.stoneName} onChange={(event) => updateArea(activeArea.id, { stoneName: event.target.value })} placeholder="Optional name or code" /></div>
+              <div className="field"><label htmlFor={`area-colour-${activeArea.id}`}>Preferred colour</label><select id={`area-colour-${activeArea.id}`} value={activeArea.colour} onChange={(event) => updateArea(activeArea.id, { colour: event.target.value })}>{colours.map((value) => <option key={value}>{value}</option>)}</select></div>
+              <div className="field"><label htmlFor={`area-finish-${activeArea.id}`}>Preferred finish</label><select id={`area-finish-${activeArea.id}`} value={activeArea.finish} onChange={(event) => updateArea(activeArea.id, { finish: event.target.value })}>{finishes.map((value) => <option key={value}>{value}</option>)}</select></div>
+              <div className="field"><label htmlFor={`area-quantity-${activeArea.id}`}>Approximate area for this space</label><input id={`area-quantity-${activeArea.id}`} type="number" inputMode="decimal" min="0" step="any" value={activeArea.area} onChange={(event) => updateArea(activeArea.id, { area: event.target.value })} placeholder="e.g. 120" /></div>
+              <fieldset className="unit-field">
+                <legend>Area unit</legend>
+                <div className="unit-switch">
+                  {(["sqft", "sqm"] as AreaUnit[]).map((unit) => <span key={unit}>
+                    <input
+                      type="radio"
+                      name={`area-unit-${activeArea.id}`}
+                      id={`area-unit-${activeArea.id}-${unit}`}
+                      checked={activeArea.unit === unit}
+                      onChange={() => switchAreaUnit(activeArea, unit)}
+                    />
+                    <label htmlFor={`area-unit-${activeArea.id}-${unit}`}>{unit === "sqft" ? "sq ft" : "m²"}</label>
+                  </span>)}
+                </div>
+              </fieldset>
+              <p className="area-quantity-hint">Enter the floor or surface area for this space only. <strong>sq ft</strong> (square feet) is common in India; <strong>m²</strong> (square metres) is common internationally. Switching units converts the number automatically.</p>
+              <div className="field full"><label htmlFor={`area-notes-${activeArea.id}`}>Notes or reference for this space (optional)</label><textarea id={`area-notes-${activeArea.id}`} value={activeArea.notes} onChange={(event) => updateArea(activeArea.id, { notes: event.target.value })} placeholder="e.g. island and splashback, book-matched, or a drawing to follow" /></div>
+            </div>
+          </div>
+
+          {totals.counted.length > 0 && <div className="project-total" aria-live="polite">
+            <div>
+              <span className="project-total__label">Project total so far</span>
+              <strong>{formatNumber(totals.totalSqft)} sq ft <small>≈ {formatNumber(totals.totalSqm)} m²</small></strong>
+            </div>
+            <p>Included: {totals.counted.map((area) => `${area.application} (${formatNumber(Number(area.area))} ${areaUnitLabel(area.unit)})`).join(", ")}.{remainingUnmeasured > 0 ? ` ${remainingUnmeasured} selected ${remainingUnmeasured === 1 ? "space has" : "spaces have"} no quantity yet.` : ""}</p>
+          </div>}
+
+          <div className="area-nav">
+            <button type="button" className="button button-outline" onClick={previousArea} disabled={safeAreaIndex === 0}>← Previous area</button>
+            <span className="area-nav__count" aria-live="polite">Area {safeAreaIndex + 1} of {form.areas.length}</span>
+            <button type="button" className="button button-outline" onClick={nextArea} disabled={safeAreaIndex >= form.areas.length - 1}>Next area →</button>
           </div>
         </div>}
 
         {step === 3 && <div className="form-section">
-          <h2 ref={stepHeadingRef} tabIndex={-1}>Where should we direct your enquiry?</h2>
-          <p className="form-help">Share enough information for the team to respond. Email or phone is required; company and project details are optional.</p>
+          <h2 ref={stepHeadingRef} tabIndex={-1}>Delivery and project logistics.</h2>
+          <p className="form-help">Share what you know. We can confirm the rest with you.</p>
           <div className="form-grid">
-            <div className="field"><label htmlFor="destination">Delivery destination *</label><select id="destination" value={form.destination} onChange={(e) => update("destination", e.target.value)}>{["India", "International"].map((v) => <option key={v}>{v}</option>)}</select></div>
-            <div className="field"><label htmlFor="timeline">Expected timeline</label><select id="timeline" value={form.timeline} onChange={(e) => update("timeline", e.target.value)}>{["As soon as possible", "Within 1–3 months", "Within 3–6 months", "Planning / exploring"].map((v) => <option key={v}>{v}</option>)}</select></div>
-            <div className="field"><label htmlFor="name">Full name *</label><input id="name" autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} /></div>
-            <div className="field"><label htmlFor="company">Company / practice</label><input id="company" autoComplete="organization" value={form.company} onChange={(e) => update("company", e.target.value)} /></div>
-            <div className="field"><label htmlFor="phone">Phone / WhatsApp (or provide email)</label><input id="phone" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="Include country code for international enquiries" /></div>
-            <div className="field"><label htmlFor="email">Email address (or provide phone)</label><input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} /></div>
-            <div className="field full"><label htmlFor="location">Project city and country</label><input id="location" value={form.projectLocation} onChange={(e) => update("projectLocation", e.target.value)} placeholder="e.g. Bengaluru, India or Dubai, UAE" /></div>
-            <div className="field full"><label htmlFor="notes">Additional requirements</label><textarea id="notes" value={form.notes} onChange={(e) => update("notes", e.target.value)} placeholder="Timeline, delivery details, drawings, cut-outs, edge profiles or other notes" /></div>
-            <div className="field full"><div className="summary-box"><h3>Review your requirement</h3><div className="summary-grid">{summary.map(([label, value, wide]) => <div key={label} style={wide ? { gridColumn: "1 / -1" } : undefined}><span>{label}</span><br /><strong>{value}</strong></div>)}</div></div></div>
+            <div className="field"><label htmlFor="destination">Delivery destination *</label><select id="destination" value={form.destination} onChange={(event) => update("destination", event.target.value)}>{destinations.map((value) => <option key={value}>{value}</option>)}</select></div>
+            <div className="field"><label htmlFor="timeline">Expected timeline</label><select id="timeline" value={form.timeline} onChange={(event) => update("timeline", event.target.value)}>{timelines.map((value) => <option key={value}>{value}</option>)}</select></div>
+            <div className="field"><label htmlFor="location">Project city and country</label><input id="location" autoComplete="address-level2" value={form.projectLocation} onChange={(event) => update("projectLocation", event.target.value)} placeholder="e.g. Bengaluru, India or Dubai, UAE" /></div>
+            <div className="field"><label htmlFor="format">Supply format</label><select id="format" value={form.supplyFormat} onChange={(event) => update("supplyFormat", event.target.value)}>{supplyFormats.map((value) => <option key={value}>{value}</option>)}</select></div>
+            <div className="field"><label htmlFor="size">Piece / slab dimensions</label><select id="size" value={form.sizePreset} onChange={(event) => update("sizePreset", event.target.value)}>{sizePresets.map((value) => <option key={value}>{value}</option>)}</select></div>
+            {form.sizePreset === "Custom dimensions" && <>
+              <div className="field"><label htmlFor="length">Length (mm)</label><input id="length" type="number" inputMode="numeric" min="1" value={form.customLength} onChange={(event) => update("customLength", event.target.value)} /></div>
+              <div className="field"><label htmlFor="width">Width (mm)</label><input id="width" type="number" inputMode="numeric" min="1" value={form.customWidth} onChange={(event) => update("customWidth", event.target.value)} /></div>
+            </>}
+            <div className="field full"><label htmlFor="piece-qty">Known number of slabs / tiles / pieces (optional)</label><input id="piece-qty" value={form.pieceQuantity} onChange={(event) => update("pieceQuantity", event.target.value)} placeholder="e.g. 24 slabs, 180 tiles, or leave blank" /></div>
+          </div>
+
+          <div className="disclosure">
+            <button
+              type="button"
+              className="disclosure-toggle"
+              aria-expanded={showTech}
+              aria-controls="technical-details"
+              onClick={() => setShowTech((current) => !current)}
+            >
+              <span>Optional technical details — thickness, resin and cutting allowance</span>
+              <span className="disclosure-toggle__icon" aria-hidden="true">{showTech ? "−" : "+"}</span>
+            </button>
+            <p className="disclosure__hint">Skip this if you&apos;d like the team to advise. Defaults are fine for most enquiries.</p>
+            {showTech && <div id="technical-details" className="technical-details">
+              <div className="form-grid">
+                <div className="field"><label htmlFor="thickness">Thickness</label><select id="thickness" value={form.thickness} onChange={(event) => update("thickness", event.target.value)}>{thicknessOptions.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Slab thicknesses vary by stone and lot — 15–20 mm is typical for marble slabs.</small></div>
+                <div className="field"><label htmlFor="resin">Resin treatment</label><select id="resin" value={form.resinTreatment} onChange={(event) => update("resinTreatment", event.target.value)}>{resinTreatments.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Resin fills cracks, fissures and surface voids. Hand-applied resin is done manually on the slab; factory resin is applied in a processing plant.</small></div>
+                {form.resinTreatment.startsWith("Factory") && <div className="field"><label htmlFor="resin-process">Factory resin process (if known)</label><select id="resin-process" value={form.resinProcess} onChange={(event) => update("resinProcess", event.target.value)}><option value="">Not specified / confirm with the team</option>{resinProcesses.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Factory resin does not automatically mean vacuum treatment — the exact process is confirmed per lot.</small></div>}
+                <div className="field full"><label htmlFor="waste">Cutting / wastage allowance: {form.waste}%</label><input id="waste" type="range" min="0" max="20" step="5" value={form.waste} onChange={(event) => update("waste", Number(event.target.value))} /><div className="range-scale" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span></div></div>
+                {totals.counted.length > 0 && <div className="field full"><div className="qty-result"><span>Estimated material area including allowance</span><strong>{formatNumber(orderSqft)} sq ft</strong><span>≈ {formatNumber(orderSqm)} m² · measured total: {formatNumber(totals.totalSqft)} sq ft across {totals.counted.length} of {form.areas.length} spaces</span></div></div>}
+              </div>
+            </div>}
+          </div>
+        </div>}
+
+        {step === 4 && <div className="form-section">
+          <h2 ref={stepHeadingRef} tabIndex={-1}>Review your brief and share your details.</h2>
+          <p className="form-help">Check each space below — you can edit any of them. Then add contact details so the team can respond.</p>
+          <div className="brief-review">
+            <div className="review-areas">
+              {form.areas.map((area) => <article className="review-area" key={area.id}>
+                <div className="review-area__head">
+                  <h3>{area.application}</h3>
+                  <button type="button" className="review-area__edit" onClick={() => editArea(area.id)} aria-label={`Edit ${area.application}`}>Edit</button>
+                </div>
+                <dl className="review-area__grid">
+                  <div><dt>Material</dt><dd>{area.material}</dd></div>
+                  <div><dt>Stone / product</dt><dd>{area.stoneName || "Open to recommendations"}</dd></div>
+                  <div><dt>Colour</dt><dd>{area.colour}</dd></div>
+                  <div><dt>Finish</dt><dd>{area.finish}</dd></div>
+                  <div><dt>Approximate area</dt><dd>{hasValidQuantity(area) ? `${formatNumber(Number(area.area))} ${areaUnitLabel(area.unit)}` : "Not specified"}</dd></div>
+                </dl>
+                {area.notes.trim() && <p className="review-area__notes"><strong>Notes:</strong> {area.notes}</p>}
+              </article>)}
+            </div>
+
+            <div className="review-logistics">
+              <h3>Project logistics</h3>
+              <dl className="review-logistics__grid">
+                <div><dt>Delivery</dt><dd>{form.destination}</dd></div>
+                <div><dt>Timeline</dt><dd>{form.timeline}</dd></div>
+                <div><dt>Project location</dt><dd>{form.projectLocation || "Not specified"}</dd></div>
+                <div><dt>Supply format</dt><dd>{form.supplyFormat}</dd></div>
+                <div><dt>Dimensions</dt><dd>{form.sizePreset === "Custom dimensions" ? `${form.customLength || "?"} × ${form.customWidth || "?"} mm` : form.sizePreset}</dd></div>
+                <div><dt>Piece / slab count</dt><dd>{form.pieceQuantity || "Calculate / advise"}</dd></div>
+                <div><dt>Thickness</dt><dd>{form.thickness}</dd></div>
+                <div><dt>Resin treatment</dt><dd>{form.resinTreatment.startsWith("Not sure") ? "To be advised" : form.resinTreatment.replace(" (manual resin treatment)", "").replace(" (plant-applied)", "")}</dd></div>
+                {form.resinProcess && <div><dt>Resin process</dt><dd>{form.resinProcess}</dd></div>}
+                <div><dt>Cutting allowance</dt><dd>{form.waste}%</dd></div>
+              </dl>
+              {totals.counted.length > 0 && <div className="review-total">
+                <div>
+                  <span className="eyebrow">Project total</span>
+                  <strong>{formatNumber(totals.totalSqft)} sq ft <small>≈ {formatNumber(totals.totalSqm)} m²</small></strong>
+                </div>
+                <p>Included: {totals.counted.map((area) => area.application).join(", ")}.{remainingUnmeasured > 0 ? ` ${remainingUnmeasured} selected ${remainingUnmeasured === 1 ? "space has" : "spaces have"} no quantity yet.` : ""} Estimated order area including {form.waste}% allowance: {formatNumber(orderSqft)} sq ft (≈ {formatNumber(orderSqm)} m²).</p>
+              </div>}
+            </div>
+
+            <div className="form-grid">
+              <div className="field"><label htmlFor="name">Full name *</label><input id="name" autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></div>
+              <div className="field"><label htmlFor="company">Company / practice</label><input id="company" autoComplete="organization" value={form.company} onChange={(event) => update("company", event.target.value)} /></div>
+              <div className="field"><label htmlFor="phone">Phone / WhatsApp (or provide email)</label><input id="phone" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} placeholder="Include country code for international enquiries" /></div>
+              <div className="field"><label htmlFor="email">Email address (or provide phone)</label><input id="email" type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} /></div>
+              <div className="field full"><label htmlFor="notes">Additional requirements (optional)</label><textarea id="notes" value={form.notes} onChange={(event) => update("notes", event.target.value)} placeholder="Timeline, delivery details, drawings, cut-outs, edge profiles or other notes" /></div>
+            </div>
           </div>
         </div>}
 
         <div className="form-actions">
-          {step > 1 ? <button className="button button-outline" type="button" onClick={goBack}>← Back</button> : <span className="muted" style={{ fontSize: 10 }}>Step 1 of 3</span>}
-          {step < 3
-            ? <button className="button button-dark" type="submit">Continue <span aria-hidden="true">→</span></button>
+          {step > 1 ? <button className="button button-outline" type="button" onClick={goBack}>← Back</button> : <span className="muted" style={{ fontSize: 10 }}>Step 1 of {stepLabels.length}</span>}
+          {step < stepLabels.length
+            ? <button className="button button-dark" type="submit">{step === 2 ? "Continue to logistics" : "Continue"} <span aria-hidden="true">→</span></button>
             : <button className="button button-dark" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit requirement ↗"}</button>}
         </div>
       </form>
-      <p className="note">Area plus allowance is an estimate, not a guaranteed slab count or cutting yield. Do not include confidential information. By submitting, you ask Crystal Stones to contact you about this requirement.</p>
+      <p className="note">Area estimates help start the quotation and are not a guaranteed slab count or cutting yield. Do not include confidential information. By submitting, you ask Crystal Stones to contact you about this requirement.</p>
     </div>
-
-    <aside className="builder-summary" aria-label="Requirement summary">
-      <p className="eyebrow">Your brief so far</p>
-      <h2>{form.areas[0]?.stoneName.trim() || form.stoneName.trim() || form.areas[0]?.material || form.material}</h2>
-      <p className="builder-summary__status">{areaNames.length ? areaNames.join(" · ") : form.application} · {uniqueValue(areaColours, form.colour)}</p>
-      <div className="builder-summary__list">{asideSummary.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-      <div className="builder-summary__progress"><span>Step {step} of 3</span><div className="progress-track"><i style={{ width: `${(step / 3) * 100}%` }} /></div></div>
-      <p className="builder-summary__note">Nothing is submitted until the final step. Exact product, finish and availability are confirmed by the Crystal Stones team.</p>
-    </aside>
   </div>;
 }

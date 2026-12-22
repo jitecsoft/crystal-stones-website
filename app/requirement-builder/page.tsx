@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { RequirementBuilder } from "@/components/RequirementBuilder";
 
 export const metadata: Metadata = {
-  title: "Build Your Stone Requirement",
-  description: "Configure your stone requirement by material, colour, application, area, quantity, dimensions, finish and delivery destination.",
+  title: "Build a Project Brief",
+  description: "Share your stone requirement one space at a time — material, colour, finish, approximate area and project logistics for a Crystal Stones quotation.",
   alternates: { canonical: "/requirement-builder/" }
 };
 
 export default function RequirementBuilderPage() {
-  return <main><section className="builder-wrap"><div className="builder-intro"><div className="eyebrow">Project requirement builder</div><h1>Start with the space and the specification.</h1><p>Configure the material, enter your measured area or quantity, and share the dimensions and finish you need. If you are not sure yet, choose the closest option and ask for guidance.</p></div><RequirementBuilder /></section></main>;
+  return <main><section className="builder-wrap"><div className="builder-intro"><div className="eyebrow">Project requirement builder</div><h1>Build a project brief.</h1><p>Tell us about the spaces you&apos;re working on and the look you have in mind. You can give each space its own material and colour; exact products, finishes and availability are confirmed by our team.</p></div><RequirementBuilder /></section></main>;
 }
