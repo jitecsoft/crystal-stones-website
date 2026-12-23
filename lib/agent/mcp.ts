@@ -18,7 +18,7 @@ export function mcpServerCard() {
     },
     transport: {
       type: "streamable-http",
-      endpoint: `${base}/api/mcp`,
+      endpoint: `${base}/api/mcp/`,
     },
     capabilities: {
       tools: { listChanged: false },

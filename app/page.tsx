@@ -23,6 +23,14 @@ const structuredData = {
       foundingDate: "1991",
       email: "info@crystalstones.co.in",
       telephone: "+91 70931 11580",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Sabri Mills, Ambala Road",
+        addressLocality: "Saharanpur",
+        addressRegion: "Uttar Pradesh",
+        postalCode: "247001",
+        addressCountry: "IN",
+      },
       sameAs: [
         "https://www.instagram.com/stones.crystal/",
         "https://wa.me/917093111580",
