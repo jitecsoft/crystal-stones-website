@@ -48,3 +48,5 @@ export const enquirySchema = z.object({
 }).refine((data) => Boolean(data.email?.trim() || data.phone?.trim()), {
   message: "Please provide an email address or phone number."
 });
+
+export type EnquiryData = z.infer<typeof enquirySchema>;

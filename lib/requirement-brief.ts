@@ -1,4 +1,5 @@
 import { colours, families } from "./materials";
+import type { EnquiryData } from "./enquiry-schema";
 
 export type AreaUnit = "sqft" | "sqm";
 
@@ -68,6 +69,7 @@ export const sizePresets = ["Custom / not sure", "Large slabs", "600 × 600 mm t
 export const destinations = ["India", "International"];
 export const timelines = ["As soon as possible", "Within 1–3 months", "Within 3–6 months", "Planning / exploring"];
 export const stepLabels = ["Project & spaces", "Area details", "Logistics", "Review & contact"];
+export const RESIN_NOT_APPLICABLE = "Not applicable (porcelain / sintered stone)";
 
 export const initialRequirementForm: RequirementForm = {
   audience: "Trade / commercial project",
@@ -88,7 +90,7 @@ export const initialRequirementForm: RequirementForm = {
   }],
   waste: 10,
   supplyFormat: "Cut-to-size",
-  thickness: "18 mm",
+  thickness: "Not sure / advise me",
   resinTreatment: "Not sure / advise me",
   resinProcess: "",
   sizePreset: "Custom / not sure",
@@ -194,6 +196,75 @@ export function hasValidQuantity(area: Pick<ProjectArea, "area">) {
   return Number.isFinite(value) && value > 0;
 }
 
+const genericStonePattern = /^(stone|natural stone|engineered stone|artificial stone|sintered stone|porcelain|porcelain stoneware|porcelain sintered stone|porcelain tile|porcelain slab|ceramic|ceramic slab|ceramic tile|ultracompact|ultracompact surface|sintered|quartz|quartz surface|quartz mineral surface|engineered quartz|marble|granite|quartzite|travertine|limestone|onyx|sandstone)$/;
+
+/**
+ * True when someone entered only a material category (for example
+ * "Sintered stone" or "Porcelain slab") instead of a brand, series or shade.
+ */
+export function isGenericStoneName(value: string | null | undefined) {
+  if (!value) return false;
+  const normalized = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\b(large format|architectural|engineered|artificial|natural|premium|slabs?|tiles?|surfaces?|sheets?)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return normalized.length > 0 && genericStonePattern.test(normalized);
+}
+
+export function describeStoneName(value: string | null | undefined, emptyFallback = "Open to recommendations") {
+  const trimmed = value?.trim() || "";
+  if (!trimmed) return emptyFallback;
+  return isGenericStoneName(trimmed)
+    ? `${trimmed} — material type only; brand/series/shade to confirm`
+    : trimmed;
+}
+
+export function isPorcelainOrSinteredStone(material: string | null | undefined) {
+  return /porcelain|sintered|ceramic|ultracompact/i.test(material?.trim() || "");
+}
+
+type MaterialSource = { material?: string; areas?: { material: string }[] };
+
+export function resinAppliesTo(source: MaterialSource) {
+  if (source.areas?.length) return !source.areas.every((area) => isPorcelainOrSinteredStone(area.material));
+  return !isPorcelainOrSinteredStone(source.material);
+}
+
+export function resolveResinTreatment(source: MaterialSource & { resinTreatment?: string }) {
+  if (!resinAppliesTo(source)) return RESIN_NOT_APPLICABLE;
+  return source.resinTreatment?.trim() || "Not provided";
+}
+
+export function resolveResinProcess(source: MaterialSource & { resinTreatment?: string; resinProcess?: string }) {
+  if (!resinAppliesTo(source) || !source.resinTreatment?.startsWith("Factory")) return "";
+  return source.resinProcess?.trim() || "";
+}
+
+const noteSpaceMatchers: { application: string; pattern: RegExp }[] = [
+  { application: "Bathroom / vanity", pattern: /\b(bathroom|bath|vanity|wash\s?basin|basin)\b/i },
+  { application: "Flooring", pattern: /\b(flooring|floor tiles?)\b/i },
+  { application: "Wall cladding / feature wall", pattern: /\b(wall cladding|feature wall|feature walls)\b/i },
+  { application: "Staircase", pattern: /\b(staircase|stairs?|stair treads?)\b/i },
+  { application: "Facade / exterior", pattern: /\b(fa[cç]ade|exterior elevation)\b/i },
+  { application: "Furniture / bespoke work", pattern: /\b(furniture|joinery|table ?top)\b/i }
+];
+
+/** Finds spaces mentioned in an area's notes that are not selected as their own space yet. */
+export function missingSpacesMentionedInNotes(areas: ProjectArea[]) {
+  const selected = new Set(areas.map((area) => area.application));
+  const missingByArea = new Map<string, string[]>();
+  areas.forEach((area) => {
+    if (!area.notes.trim()) return;
+    const missing = noteSpaceMatchers
+      .filter(({ application, pattern }) => !selected.has(application) && pattern.test(area.notes))
+      .map(({ application }) => application);
+    if (missing.length) missingByArea.set(area.id, missing);
+  });
+  return missingByArea;
+}
+
 export function areaSqft(area: Pick<ProjectArea, "area" | "unit">) {
   if (!hasValidQuantity(area)) return 0;
   const value = Number(area.area);
@@ -211,7 +282,14 @@ export function areaUnitLabel(unit: AreaUnit) {
 }
 
 export function describeArea(area: ProjectArea) {
-  return `${area.application}: ${area.material}${area.stoneName ? ` (${area.stoneName})` : ""}, ${area.colour}, ${area.finish}${hasValidQuantity(area) ? `, ${area.area.trim()} ${areaUnitLabel(area.unit)}` : ""}${area.notes.trim() ? ` — notes: ${area.notes.trim()}` : ""}`;
+  const stone = area.stoneName.trim();
+  const stonePart = stone
+    ? ` (${stone}${isGenericStoneName(stone) ? " — material type only; brand/series to confirm" : ""})`
+    : "";
+  const quantityPart = hasValidQuantity(area)
+    ? `, ${area.area.trim()} ${areaUnitLabel(area.unit)}`
+    : ", quantity not provided";
+  return `${area.application}: ${area.material}${stonePart}, ${area.colour}, ${area.finish}${quantityPart}${area.notes.trim() ? ` — notes: ${area.notes.trim()}` : ""}`;
 }
 
 function uniqueValue(values: string[], fallback: string) {
@@ -229,6 +307,9 @@ export function buildEnquiryPayload(form: RequirementForm, sourcePath: string) {
   const orderSqft = totalSqft * (1 + form.waste / 100);
   const orderSqm = orderSqft / SQFT_PER_SQM;
   const hasQuantity = counted.length > 0;
+  const missingCount = form.areas.length - counted.length;
+  const resinTreatment = resolveResinTreatment(form);
+  const resinProcess = resolveResinProcess(form);
   const dimensions = form.sizePreset === "Custom dimensions"
     ? `${form.customLength || "?"} × ${form.customWidth || "?"} mm`
     : form.sizePreset;
@@ -236,19 +317,20 @@ export function buildEnquiryPayload(form: RequirementForm, sourcePath: string) {
     Buyer: form.audience,
     Areas: form.areas.map((area) => area.application).join(", ") || "Not selected",
     Material: uniqueValue(form.areas.map((area) => area.material), form.material),
+    Stone: describeStoneName(primary ? primary.stoneName : form.stoneName),
     Colour: uniqueValue(form.areas.map((area) => area.colour), form.colour),
     Finish: uniqueValue(form.areas.map((area) => area.finish), form.finish),
     "Areas and preferences": form.areas.map(describeArea).join("; ") || "Not selected",
     "Project total": hasQuantity
-      ? `${Math.round(totalSqft * 10) / 10} sq ft / ${Math.round(totalSqm * 10) / 10} m² across ${counted.length} of ${form.areas.length} areas`
+      ? `${Math.round(totalSqft * 10) / 10} sq ft / ${Math.round(totalSqm * 10) / 10} m² across ${counted.length} of ${form.areas.length} areas${missingCount > 0 ? ` (${missingCount} ${missingCount === 1 ? "area" : "areas"} without a quantity — team to advise)` : ""}`
       : "Not calculated",
     "Estimated order area": hasQuantity
-      ? `${Math.round(orderSqft * 10) / 10} sq ft / ${Math.round(orderSqm * 10) / 10} m² (including ${form.waste}% cutting allowance)`
+      ? `${Math.round(orderSqft * 10) / 10} sq ft / ${Math.round(orderSqm * 10) / 10} m² (including ${form.waste}% cutting allowance${missingCount > 0 ? ` on the ${counted.length} of ${form.areas.length} areas with quantities only` : ""})`
       : "Not calculated",
     "Supply format": form.supplyFormat,
     Thickness: form.thickness,
-    "Resin treatment": form.resinTreatment,
-    ...(form.resinProcess ? { "Resin process": form.resinProcess } : {}),
+    "Resin treatment": resinTreatment,
+    ...(resinProcess ? { "Resin process": resinProcess } : {}),
     Dimensions: dimensions,
     "Piece quantity": form.pieceQuantity || "Calculate / advise",
     Destination: form.destination,
@@ -272,7 +354,55 @@ export function buildEnquiryPayload(form: RequirementForm, sourcePath: string) {
     wastagePercent: form.waste,
     estimatedOrderAreaSqft: hasQuantity ? roundForTotal(orderSqft) : null,
     estimatedOrderAreaSqm: hasQuantity ? roundForTotal(orderSqm) : null,
+    resinTreatment,
+    resinProcess,
     summary,
     sourcePath
   };
+}
+
+export function buildEnquiryEmailText(data: EnquiryData, reference: string) {
+  const areas = data.areas ?? [];
+  const measuredAreas = areas.filter(hasValidQuantity);
+  const missingAreas = areas.length - measuredAreas.length;
+  const resinTreatment = resolveResinTreatment(data);
+  const resinProcess = resolveResinProcess(data);
+  const resinApplicable = resinAppliesTo(data);
+  const measuredValue = data.measuredArea ?? (data.area?.trim() ? data.area.trim() : null);
+  const measuredUnit = data.measuredUnit ?? data.unit;
+  const measuredLine = measuredValue != null
+    ? `${measuredValue} ${measuredUnit}${missingAreas > 0 ? ` (from ${measuredAreas.length} of ${areas.length} spaces; ${missingAreas} ${missingAreas === 1 ? "space has" : "spaces have"} no quantity — team to advise)` : ""}`
+    : "Not provided";
+  const estimatedLine = data.estimatedOrderAreaSqft != null
+    ? `${data.estimatedOrderAreaSqft} sq ft${data.estimatedOrderAreaSqm != null ? ` / ${data.estimatedOrderAreaSqm} m²` : ""}${missingAreas > 0 ? ` (calculated on the ${measuredAreas.length} of ${areas.length} spaces with quantities only — not the full project)` : ""}`
+    : "Not calculated";
+
+  return [
+    `Reference: ${reference}`,
+    `Name: ${data.name}`,
+    `Company: ${data.company || "Not provided"}`,
+    `Email: ${data.email || "Not provided"}`,
+    `Phone: ${data.phone || "Not provided"}`,
+    `Audience: ${data.audience}`,
+    `Material: ${data.material}`,
+    `Stone: ${describeStoneName(data.stoneName)}`,
+    `Colour: ${data.colour}`,
+    `Application: ${data.application}`,
+    `Areas and preferences: ${areas.length ? areas.map(describeArea).join("; ") : "Not provided"}`,
+    `Measured area: ${measuredLine}`,
+    `Estimated order area: ${estimatedLine}`,
+    `Allowance: ${data.wastagePercent ?? data.waste}%`,
+    `Format: ${data.supplyFormat}`,
+    `Thickness: ${data.thickness}`,
+    `Resin treatment: ${resinTreatment}`,
+    `Resin process: ${resinApplicable ? resinProcess || "Not specified" : "Not applicable"}`,
+    `Finish: ${data.finish}`,
+    `Dimensions: ${data.sizePreset} ${data.customLength || ""} ${data.customWidth || ""}`,
+    `Piece quantity: ${data.pieceQuantity || "Not provided"}`,
+    `Destination: ${data.destination}`,
+    `Timeline: ${data.timeline || "Not provided"}`,
+    `Project location: ${data.projectLocation || "Not provided"}`,
+    `Source path: ${data.sourcePath || "Not provided"}`,
+    `Notes: ${data.notes || "None"}`
+  ].join("\n");
 }

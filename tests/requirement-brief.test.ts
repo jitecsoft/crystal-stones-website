@@ -2,18 +2,26 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { enquirySchema } from "../lib/enquiry-schema";
 import {
+  RESIN_NOT_APPLICABLE,
   SQFT_PER_SQM,
   areaId,
   areaSqft,
   areaTotals,
+  buildEnquiryEmailText,
   buildEnquiryPayload,
   describeArea,
+  describeStoneName,
   initialRequirementForm,
+  isGenericStoneName,
+  missingSpacesMentionedInNotes,
   newArea,
+  resinAppliesTo,
   resolveApplication,
   resolveColour,
   resolveFinish,
   resolveMaterial,
+  resolveResinProcess,
+  resolveResinTreatment,
   type ProjectArea,
   type RequirementForm
 } from "../lib/requirement-brief";
@@ -96,6 +104,34 @@ test("new areas get stable ids, copy the defaults and keep their own notes", () 
   assert.equal(first.notes, "");
   assert.equal(areaId("Wall cladding / feature wall"), "wall-cladding-feature-wall");
   assert.equal(areaId("Other"), "other");
+});
+
+test("bare material wording is flagged as a generic stone name, not a product", () => {
+  assert.equal(isGenericStoneName("Sintered stone"), true);
+  assert.equal(isGenericStoneName("Porcelain / sintered stone"), true);
+  assert.equal(isGenericStoneName("Porcelain slab"), true);
+  assert.equal(isGenericStoneName("Large-format porcelain surface"), true);
+  assert.equal(isGenericStoneName("Marble"), true);
+  assert.equal(isGenericStoneName("Engineered quartz"), true);
+  assert.equal(isGenericStoneName("Neolith Calacatta"), false);
+  assert.equal(isGenericStoneName("Statuario"), false);
+  assert.equal(isGenericStoneName("Calacatta marble"), false);
+  assert.equal(isGenericStoneName(""), false);
+  assert.equal(isGenericStoneName("   "), false);
+  assert.match(describeStoneName("Sintered stone"), /material type only/);
+  assert.equal(describeStoneName("Statuario"), "Statuario");
+  assert.equal(describeStoneName(""), "Open to recommendations");
+});
+
+test("notes that mention another unselected space are flagged", () => {
+  const kitchen = makeArea({ notes: "Countertop and back splash and for bathroom countertop" });
+  const warnings = missingSpacesMentionedInNotes([kitchen]);
+  assert.deepEqual(warnings.get("kitchen-countertop"), ["Bathroom / vanity"]);
+  assert.equal(missingSpacesMentionedInNotes([
+    kitchen,
+    makeArea({ id: "bathroom-vanity", application: "Bathroom / vanity", notes: "" })
+  ]).size, 0);
+  assert.equal(missingSpacesMentionedInNotes([makeArea({ notes: "Island only" })]).size, 0);
 });
 
 test("area totals convert sq ft and m² and ignore empty or invalid quantities", () => {
@@ -279,4 +315,89 @@ test("a single area keeps its application, and missing quantities stay unset", (
   assert.equal(payload.summary["Project total"], "Not calculated");
   assert.equal(payload.summary["Estimated order area"], "Not calculated");
   assert.equal(payload.summary.Dimensions, "Custom / not sure");
+  assert.match(payload.summary["Areas and preferences"], /Kitchen countertop: Marble \(Statuario\), White, Polished, quantity not provided/);
+});
+
+test("all porcelain/sintered briefs skip resin treatment and flag missing quantities clearly", () => {
+  const kitchen = makeArea({
+    material: "Porcelain / sintered stone",
+    stoneName: "Sintered stone",
+    colour: "Beige",
+    finish: "Polished",
+    area: "264",
+    unit: "sqft",
+    notes: "Countertop and back splash and for bathroom countertop"
+  });
+  const wall = makeArea({
+    id: "wall-cladding-feature-wall",
+    application: "Wall cladding / feature wall",
+    material: "Porcelain / sintered stone",
+    stoneName: "Sintered stone",
+    colour: "White",
+    finish: "Polished",
+    area: "",
+    unit: "sqft",
+    notes: ""
+  });
+  const form: RequirementForm = {
+    ...makeForm([kitchen, wall]),
+    resinTreatment: "Hand-applied resin (manual resin treatment)",
+    resinProcess: "Surface resin coating",
+    thickness: "Not sure / advise me"
+  };
+  assert.equal(initialRequirementForm.thickness, "Not sure / advise me");
+  assert.equal(resinAppliesTo(form), false);
+  assert.equal(resolveResinTreatment(form), RESIN_NOT_APPLICABLE);
+  assert.equal(resolveResinProcess(form), "");
+
+  const payload = buildEnquiryPayload(form, "/requirement-builder");
+  assert.equal(payload.resinTreatment, RESIN_NOT_APPLICABLE);
+  assert.equal(payload.resinProcess, "");
+  assert.equal(payload.summary["Resin treatment"], RESIN_NOT_APPLICABLE);
+  assert.equal(payload.summary["Resin process"], undefined);
+  const areaText = payload.summary["Areas and preferences"];
+  assert.match(areaText, /Kitchen countertop: Porcelain \/ sintered stone \(Sintered stone — material type only; brand\/series to confirm\), Beige, Polished, 264 sq ft — notes: Countertop and back splash and for bathroom countertop/);
+  assert.match(areaText, /Wall cladding \/ feature wall: Porcelain \/ sintered stone \(Sintered stone — material type only; brand\/series to confirm\), White, Polished, quantity not provided/);
+  assert.equal(areaText, `${describeArea(kitchen)}; ${describeArea(wall)}`);
+  assert.match(payload.summary["Project total"], /1 of 2 areas/);
+  assert.match(payload.summary["Project total"], /1 area without a quantity/);
+  assert.match(payload.summary["Estimated order area"], /290\.4 sq ft/);
+  assert.match(payload.summary["Estimated order area"], /on the 1 of 2 areas with quantities only/);
+  assert.equal(payload.summary.Thickness, "Not sure / advise me");
+
+  const parsed = enquirySchema.safeParse({ ...payload, name: "Pavan SN", email: "pavan@example.com" });
+  assert.equal(parsed.success, true, parsed.success ? "" : JSON.stringify(parsed.error.issues));
+  if (parsed.success) {
+    const email = buildEnquiryEmailText(parsed.data, "CS-2026-TEST0001");
+    assert.match(email, /Stone: Sintered stone — material type only; brand\/series\/shade to confirm/);
+    assert.match(email, /Wall cladding \/ feature wall: Porcelain \/ sintered stone \(Sintered stone — material type only; brand\/series to confirm\), White, Polished, quantity not provided/);
+    assert.match(email, /Measured area: 264 sqft \(from 1 of 2 spaces; 1 space has no quantity — team to advise\)/);
+    assert.match(email, /Estimated order area: 290\.4 sq ft \/ 26\.98 m² \(calculated on the 1 of 2 spaces with quantities only — not the full project\)/);
+    assert.match(email, /Resin treatment: Not applicable \(porcelain \/ sintered stone\)/);
+    assert.match(email, /Resin process: Not applicable/);
+    assert.match(email, /Thickness: Not sure \/ advise me/);
+  }
+});
+
+test("resin treatment stays available for mixed or natural stone projects", () => {
+  const marble = makeArea({ material: "Marble" });
+  const porcelain = makeArea({
+    id: "wall-cladding-feature-wall",
+    application: "Wall cladding / feature wall",
+    material: "Porcelain / sintered stone",
+    area: "50"
+  });
+  const form: RequirementForm = {
+    ...makeForm([marble, porcelain]),
+    resinTreatment: "Factory resin treatment (plant-applied)",
+    resinProcess: "Vacuum resin impregnation"
+  };
+  assert.equal(resinAppliesTo(form), true);
+  assert.equal(resolveResinTreatment(form), "Factory resin treatment (plant-applied)");
+  assert.equal(resolveResinProcess(form), "Vacuum resin impregnation");
+  const payload = buildEnquiryPayload(form, "/requirement-builder");
+  assert.equal(payload.resinTreatment, "Factory resin treatment (plant-applied)");
+  assert.equal(payload.resinProcess, "Vacuum resin impregnation");
+  assert.equal(payload.summary["Resin process"], "Vacuum resin impregnation");
+  assert.equal(resolveResinProcess({ ...form, resinTreatment: "Not sure / advise me" }), "");
 });

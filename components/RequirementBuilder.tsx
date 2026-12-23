@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { colours, families } from "@/lib/materials";
 import {
+  RESIN_NOT_APPLICABLE,
   SQFT_PER_SQM,
   applicationOptions,
   areaSqft,
@@ -11,17 +12,23 @@ import {
   areaUnitLabel,
   audiences,
   buildEnquiryPayload,
+  describeStoneName,
   destinations,
   finishes,
   hasValidQuantity,
   initialRequirementForm,
+  isGenericStoneName,
+  missingSpacesMentionedInNotes,
   newArea,
+  resinAppliesTo,
   resinProcesses,
   resinTreatments,
   resolveApplication,
   resolveColour,
   resolveFinish,
   resolveMaterial,
+  resolveResinProcess,
+  resolveResinTreatment,
   sizePresets,
   stepLabels,
   supplyFormats,
@@ -121,6 +128,11 @@ export function RequirementBuilder() {
   const remainingUnmeasured = form.areas.length - totals.counted.length;
   const orderSqft = totals.totalSqft * (1 + form.waste / 100);
   const orderSqm = orderSqft / SQFT_PER_SQM;
+  const noteWarnings = missingSpacesMentionedInNotes(form.areas);
+  const activeNoteWarnings = activeArea ? noteWarnings.get(activeArea.id) ?? [] : [];
+  const resinApplicable = resinAppliesTo(form);
+  const effectiveResinTreatment = resolveResinTreatment(form);
+  const effectiveResinProcess = resolveResinProcess(form);
 
   const update = <K extends keyof RequirementForm>(key: K, value: RequirementForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -317,7 +329,13 @@ export function RequirementBuilder() {
               <div className="choice-grid">{audiences.map((value, index) => <div className="choice" key={value}><input type="radio" name="audience" id={`aud-${index}`} checked={form.audience === value} onChange={() => update("audience", value)} /><label htmlFor={`aud-${index}`}>{value}</label></div>)}</div>
             </fieldset>
             <div className="field"><label htmlFor="material">Material type *</label><select id="material" value={form.material} onChange={(event) => setPrimaryMaterial(event.target.value)}>{families.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">A starting direction — each space can be changed next.</small></div>
-            <div className="field"><label htmlFor="stone-name">Specific stone / product name</label><input id="stone-name" value={form.stoneName} onChange={(event) => setPrimaryStone(event.target.value)} placeholder="Name or code, if known" /></div>
+            <div className="field">
+              <label htmlFor="stone-name">Specific stone / product name</label>
+              <input id="stone-name" value={form.stoneName} onChange={(event) => setPrimaryStone(event.target.value)} placeholder="Brand, series or shade — leave blank if unsure" />
+              {isGenericStoneName(form.stoneName)
+                ? <small className="field-hint field-warning">&ldquo;{form.stoneName.trim()}&rdquo; describes the material type, not a specific product. Add the brand, series or shade — or leave it blank and the team can suggest options.</small>
+                : <small className="field-hint">Brand, series or shade if known. Leave blank for recommendations.</small>}
+            </div>
             <fieldset className="field full form-fieldset">
               <legend>Which spaces need stone? Select all that apply. *</legend>
               <div className="choice-grid">{applicationOptions.map((application, index) => {
@@ -355,10 +373,19 @@ export function RequirementBuilder() {
             <p className="area-editor__hint">Choose the stone and approximate quantity for this space only.</p>
             <div className="form-grid">
               <div className="field"><label htmlFor={`area-material-${activeArea.id}`}>Material category</label><select id={`area-material-${activeArea.id}`} value={activeArea.material} onChange={(event) => updateArea(activeArea.id, { material: event.target.value })}>{families.map((value) => <option key={value}>{value}</option>)}</select></div>
-              <div className="field"><label htmlFor={`area-stone-${activeArea.id}`}>Named stone / product (if known)</label><input id={`area-stone-${activeArea.id}`} value={activeArea.stoneName} onChange={(event) => updateArea(activeArea.id, { stoneName: event.target.value })} placeholder="Optional name or code" /></div>
+              <div className="field">
+                <label htmlFor={`area-stone-${activeArea.id}`}>Named stone / product (if known)</label>
+                <input id={`area-stone-${activeArea.id}`} value={activeArea.stoneName} onChange={(event) => updateArea(activeArea.id, { stoneName: event.target.value })} placeholder="Brand, series or shade — optional" />
+                {isGenericStoneName(activeArea.stoneName)
+                  ? <small className="field-hint field-warning">&ldquo;{activeArea.stoneName.trim()}&rdquo; is the material category, not a product name. Add a brand, series or shade — or clear it if you want suggestions.</small>
+                  : null}
+              </div>
               <div className="field"><label htmlFor={`area-colour-${activeArea.id}`}>Preferred colour</label><select id={`area-colour-${activeArea.id}`} value={activeArea.colour} onChange={(event) => updateArea(activeArea.id, { colour: event.target.value })}>{colours.map((value) => <option key={value}>{value}</option>)}</select></div>
               <div className="field"><label htmlFor={`area-finish-${activeArea.id}`}>Preferred finish</label><select id={`area-finish-${activeArea.id}`} value={activeArea.finish} onChange={(event) => updateArea(activeArea.id, { finish: event.target.value })}>{finishes.map((value) => <option key={value}>{value}</option>)}</select></div>
-              <div className="field"><label htmlFor={`area-quantity-${activeArea.id}`}>Approximate area for this space</label><input id={`area-quantity-${activeArea.id}`} type="number" inputMode="decimal" min="0" step="any" value={activeArea.area} onChange={(event) => updateArea(activeArea.id, { area: event.target.value })} placeholder="e.g. 120" /></div>
+              <div className="field">
+                <label htmlFor={`area-quantity-${activeArea.id}`}>Approximate area for this space (if known)</label>
+                <input id={`area-quantity-${activeArea.id}`} type="number" inputMode="decimal" min="0" step="any" value={activeArea.area} onChange={(event) => updateArea(activeArea.id, { area: event.target.value })} placeholder="e.g. 120 — leave blank if unknown" />
+              </div>
               <fieldset className="unit-field">
                 <legend>Area unit</legend>
                 <div className="unit-switch">
@@ -374,8 +401,13 @@ export function RequirementBuilder() {
                   </span>)}
                 </div>
               </fieldset>
-              <p className="area-quantity-hint">Enter the floor or surface area for this space only. <strong>sq ft</strong> (square feet) is common in India; <strong>m²</strong> (square metres) is common internationally. Switching units converts the number automatically.</p>
-              <div className="field full"><label htmlFor={`area-notes-${activeArea.id}`}>Notes or reference for this space (optional)</label><textarea id={`area-notes-${activeArea.id}`} value={activeArea.notes} onChange={(event) => updateArea(activeArea.id, { notes: event.target.value })} placeholder="e.g. island and splashback, book-matched, or a drawing to follow" /></div>
+              <p className="area-quantity-hint">Enter the floor or surface area for this space only. Leave it blank if not known yet &mdash; the team can advise. <strong>sq ft</strong> (square feet) is common in India; <strong>m²</strong> (square metres) is common internationally. Switching units converts the number automatically.</p>
+              <div className="field full">
+                <label htmlFor={`area-notes-${activeArea.id}`}>Notes or reference for this space (optional)</label>
+                <textarea id={`area-notes-${activeArea.id}`} value={activeArea.notes} onChange={(event) => updateArea(activeArea.id, { notes: event.target.value })} placeholder="For this space only — e.g. island and splashback, book-matched, or a drawing to follow" />
+                {activeNoteWarnings.length > 0 && <p className="field-warning">This note mentions {activeNoteWarnings.join(", ")}, but {activeNoteWarnings.length === 1 ? "that space isn't" : "those spaces aren't"} selected. Go back to Step 1 to add {activeNoteWarnings.length === 1 ? "it" : "them"} so each space gets its own quantity.</p>}
+                <small className="field-hint">Notes apply to this space only. If the stone is also needed in another space (for example a bathroom vanity), add that space in Step 1.</small>
+              </div>
             </div>
           </div>
 
@@ -421,14 +453,19 @@ export function RequirementBuilder() {
               <span>Optional technical details — thickness, resin and cutting allowance</span>
               <span className="disclosure-toggle__icon" aria-hidden="true">{showTech ? "−" : "+"}</span>
             </button>
-            <p className="disclosure__hint">Skip this if you&apos;d like the team to advise. Defaults are fine for most enquiries.</p>
+            <p className="disclosure__hint">Only set these if you already have a preference. Anything left as &ldquo;Not sure / advise me&rdquo; is confirmed by the team &mdash; it is not taken as a selection.</p>
             {showTech && <div id="technical-details" className="technical-details">
               <div className="form-grid">
-                <div className="field"><label htmlFor="thickness">Thickness</label><select id="thickness" value={form.thickness} onChange={(event) => update("thickness", event.target.value)}>{thicknessOptions.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Slab thicknesses vary by stone and lot — 15–20 mm is typical for marble slabs.</small></div>
-                <div className="field"><label htmlFor="resin">Resin treatment</label><select id="resin" value={form.resinTreatment} onChange={(event) => update("resinTreatment", event.target.value)}>{resinTreatments.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Resin fills cracks, fissures and surface voids. Hand-applied resin is done manually on the slab; factory resin is applied in a processing plant.</small></div>
-                {form.resinTreatment.startsWith("Factory") && <div className="field"><label htmlFor="resin-process">Factory resin process (if known)</label><select id="resin-process" value={form.resinProcess} onChange={(event) => update("resinProcess", event.target.value)}><option value="">Not specified / confirm with the team</option>{resinProcesses.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Factory resin does not automatically mean vacuum treatment — the exact process is confirmed per lot.</small></div>}
-                <div className="field full"><label htmlFor="waste">Cutting / wastage allowance: {form.waste}%</label><input id="waste" type="range" min="0" max="20" step="5" value={form.waste} onChange={(event) => update("waste", Number(event.target.value))} /><div className="range-scale" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span></div></div>
-                {totals.counted.length > 0 && <div className="field full"><div className="qty-result"><span>Estimated material area including allowance</span><strong>{formatNumber(orderSqft)} sq ft</strong><span>≈ {formatNumber(orderSqm)} m² · measured total: {formatNumber(totals.totalSqft)} sq ft across {totals.counted.length} of {form.areas.length} spaces</span></div></div>}
+                <div className="field"><label htmlFor="thickness">Thickness</label><select id="thickness" value={form.thickness} onChange={(event) => update("thickness", event.target.value)}>{thicknessOptions.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Slab thicknesses vary by stone and lot &mdash; 15&ndash;20 mm is typical for marble slabs. Leave as &ldquo;Not sure / advise me&rdquo; if you want the team to confirm.</small></div>
+                {resinApplicable ? <>
+                  <div className="field"><label htmlFor="resin">Resin treatment</label><select id="resin" value={form.resinTreatment} onChange={(event) => update("resinTreatment", event.target.value)}>{resinTreatments.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Resin fills cracks, fissures and surface voids. Hand-applied resin is done manually on the slab; factory resin is applied in a processing plant.</small></div>
+                  {form.resinTreatment.startsWith("Factory") && <div className="field"><label htmlFor="resin-process">Factory resin process (if known)</label><select id="resin-process" value={form.resinProcess} onChange={(event) => update("resinProcess", event.target.value)}><option value="">Not specified / confirm with the team</option>{resinProcesses.map((value) => <option key={value}>{value}</option>)}</select><small className="field-hint">Factory resin does not automatically mean vacuum treatment — the exact process is confirmed per lot.</small></div>}
+                </> : <div className="field full">
+                  <span className="field-label">Resin treatment</span>
+                  <p className="tech-note">Not applicable &mdash; all selected spaces use porcelain / sintered stone. This will be recorded as &ldquo;{RESIN_NOT_APPLICABLE}&rdquo;.</p>
+                </div>}
+                <div className="field full"><label htmlFor="waste">Cutting / wastage allowance: {form.waste}%</label><input id="waste" type="range" min="0" max="20" step="5" value={form.waste} onChange={(event) => update("waste", Number(event.target.value))} /><div className="range-scale" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span></div><small className="field-hint">10% is a planning starting point &mdash; adjust only if your installer has advised a different cut allowance.</small></div>
+                {totals.counted.length > 0 && <div className="field full"><div className="qty-result"><span>{remainingUnmeasured > 0 ? "Estimated material area from provided quantities" : "Estimated material area including allowance"}</span><strong>{formatNumber(orderSqft)} sq ft</strong><span>≈ {formatNumber(orderSqm)} m² · measured total: {formatNumber(totals.totalSqft)} sq ft across {totals.counted.length} of {form.areas.length} spaces{remainingUnmeasured > 0 ? ` — ${remainingUnmeasured} ${remainingUnmeasured === 1 ? "space has" : "spaces have"} no quantity yet` : ""}</span></div></div>}
               </div>
             </div>}
           </div>
@@ -446,10 +483,10 @@ export function RequirementBuilder() {
                 </div>
                 <dl className="review-area__grid">
                   <div><dt>Material</dt><dd>{area.material}</dd></div>
-                  <div><dt>Stone / product</dt><dd>{area.stoneName || "Open to recommendations"}</dd></div>
+                  <div><dt>Stone / product</dt><dd className={isGenericStoneName(area.stoneName) ? "review-flag" : undefined}>{describeStoneName(area.stoneName)}</dd></div>
                   <div><dt>Colour</dt><dd>{area.colour}</dd></div>
                   <div><dt>Finish</dt><dd>{area.finish}</dd></div>
-                  <div><dt>Approximate area</dt><dd>{hasValidQuantity(area) ? `${formatNumber(Number(area.area))} ${areaUnitLabel(area.unit)}` : "Not specified"}</dd></div>
+                  <div><dt>Approximate area</dt><dd>{hasValidQuantity(area) ? `${formatNumber(Number(area.area))} ${areaUnitLabel(area.unit)}` : "Not specified — team to advise"}</dd></div>
                 </dl>
                 {area.notes.trim() && <p className="review-area__notes"><strong>Notes:</strong> {area.notes}</p>}
               </article>)}
@@ -463,18 +500,18 @@ export function RequirementBuilder() {
                 <div><dt>Project location</dt><dd>{form.projectLocation || "Not specified"}</dd></div>
                 <div><dt>Supply format</dt><dd>{form.supplyFormat}</dd></div>
                 <div><dt>Dimensions</dt><dd>{form.sizePreset === "Custom dimensions" ? `${form.customLength || "?"} × ${form.customWidth || "?"} mm` : form.sizePreset}</dd></div>
-                <div><dt>Piece / slab count</dt><dd>{form.pieceQuantity || "Calculate / advise"}</dd></div>
-                <div><dt>Thickness</dt><dd>{form.thickness}</dd></div>
-                <div><dt>Resin treatment</dt><dd>{form.resinTreatment.startsWith("Not sure") ? "To be advised" : form.resinTreatment.replace(" (manual resin treatment)", "").replace(" (plant-applied)", "")}</dd></div>
-                {form.resinProcess && <div><dt>Resin process</dt><dd>{form.resinProcess}</dd></div>}
+                <div><dt>Piece / slab count</dt><dd>{form.pieceQuantity || "Not specified — team to advise"}</dd></div>
+                <div><dt>Thickness</dt><dd>{form.thickness === "Not sure / advise me" ? "To be advised" : form.thickness}</dd></div>
+                <div><dt>Resin treatment</dt><dd>{!resinApplicable ? RESIN_NOT_APPLICABLE : effectiveResinTreatment.startsWith("Not sure") ? "To be advised" : effectiveResinTreatment.replace(" (manual resin treatment)", "").replace(" (plant-applied)", "")}</dd></div>
+                {resinApplicable && effectiveResinProcess && <div><dt>Resin process</dt><dd>{effectiveResinProcess}</dd></div>}
                 <div><dt>Cutting allowance</dt><dd>{form.waste}%</dd></div>
               </dl>
               {totals.counted.length > 0 && <div className="review-total">
                 <div>
-                  <span className="eyebrow">Project total</span>
+                  <span className="eyebrow">{remainingUnmeasured > 0 ? "Project total so far" : "Project total"}</span>
                   <strong>{formatNumber(totals.totalSqft)} sq ft <small>≈ {formatNumber(totals.totalSqm)} m²</small></strong>
                 </div>
-                <p>Included: {totals.counted.map((area) => area.application).join(", ")}.{remainingUnmeasured > 0 ? ` ${remainingUnmeasured} selected ${remainingUnmeasured === 1 ? "space has" : "spaces have"} no quantity yet.` : ""} Estimated order area including {form.waste}% allowance: {formatNumber(orderSqft)} sq ft (≈ {formatNumber(orderSqm)} m²).</p>
+                <p>Included: {totals.counted.map((area) => area.application).join(", ")}.{remainingUnmeasured > 0 ? ` ${remainingUnmeasured} selected ${remainingUnmeasured === 1 ? "space has" : "spaces have"} no quantity yet — team to advise.` : ""} Estimated order area including {form.waste}% allowance{remainingUnmeasured > 0 ? " on provided quantities only" : ""}: {formatNumber(orderSqft)} sq ft (≈ {formatNumber(orderSqm)} m²).</p>
               </div>}
             </div>
 

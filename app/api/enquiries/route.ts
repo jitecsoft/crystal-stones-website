@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/enquiry-schema";
+import { buildEnquiryEmailText } from "@/lib/requirement-brief";
 
 export const runtime = "nodejs";
 
@@ -38,34 +39,7 @@ export async function POST(request: NextRequest) {
 
   const data = parsed.data;
   const reference = `CS-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  const summary = [
-    `Reference: ${reference}`,
-    `Name: ${data.name}`,
-    `Company: ${data.company || "Not provided"}`,
-    `Email: ${data.email || "Not provided"}`,
-    `Phone: ${data.phone || "Not provided"}`,
-    `Audience: ${data.audience}`,
-    `Material: ${data.material}`,
-    `Stone: ${data.stoneName || "Open to recommendations"}`,
-    `Colour: ${data.colour}`,
-    `Application: ${data.application}`,
-    `Areas and preferences: ${data.areas?.length ? data.areas.map((area) => `${area.application} — ${area.material}${area.stoneName ? ` (${area.stoneName})` : ""}, ${area.colour}, ${area.finish}${area.area ? `, ${area.area} ${area.unit}` : ""}${area.notes ? `; notes: ${area.notes}` : ""}`).join("; ") : "Not provided"}`,
-    `Measured area: ${data.measuredArea ?? data.area ?? "Not provided"} ${data.measuredUnit ?? data.unit}`,
-    `Estimated order area: ${data.estimatedOrderAreaSqft ?? "Not calculated"} sq ft`,
-    `Allowance: ${data.wastagePercent ?? data.waste}%`,
-    `Format: ${data.supplyFormat}`,
-    `Thickness: ${data.thickness}`,
-    `Resin treatment: ${data.resinTreatment}`,
-    `Resin process: ${data.resinProcess || "Not specified"}`,
-    `Finish: ${data.finish}`,
-    `Dimensions: ${data.sizePreset} ${data.customLength || ""} ${data.customWidth || ""}`,
-    `Piece quantity: ${data.pieceQuantity || "Not provided"}`,
-    `Destination: ${data.destination}`,
-    `Timeline: ${data.timeline || "Not provided"}`,
-    `Project location: ${data.projectLocation || "Not provided"}`,
-    `Source path: ${data.sourcePath || "Not provided"}`,
-    `Notes: ${data.notes || "None"}`
-  ].join("\n");
+  const summary = buildEnquiryEmailText(data, reference);
 
   const result = await fetch("https://api.resend.com/emails", {
     method: "POST",
