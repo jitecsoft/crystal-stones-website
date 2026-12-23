@@ -32,7 +32,7 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30_000);
     try {
-      const response = await fetch("/api/admin/ai/metadata", {
+      const response = await fetch("/api/admin/ai/metadata/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ assetId, imageUrl, name, description, hint, mode }),
@@ -60,7 +60,7 @@ export function AiFill({ mode, assetId, imageUrl, name, description, onFill }: P
    *  busy model apart. No secret values are returned. */
   async function diagnose(message: string) {
     try {
-      const response = await fetch("/api/admin/ai/status?probe=1", { signal: AbortSignal.timeout(12_000) });
+      const response = await fetch("/api/admin/ai/status/?probe=1", { signal: AbortSignal.timeout(12_000) });
       if (!response.ok) return message;
       const state = await response.json();
       const parts = [

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Canonicals, sitemap entries and internal links all use trailing slashes.
+  // Serving the same URL shape avoids an extra redirect on every first visit.
+  trailingSlash: true,
+  experimental: {
+    // Route-specific stylesheets are small after the CSS split; inlining them
+    // removes the render-blocking stylesheet requests on first load.
+    inlineCss: true,
+  },
   // Keep old indexed routes where known. Add verified legacy URL mappings
   // only after crawling the production site and reviewing Search Console exports.
   async redirects() {

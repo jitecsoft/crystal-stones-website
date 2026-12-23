@@ -11,7 +11,7 @@ export function BrandCataloguePanel({ brandSlug, brandName }: { brandSlug: strin
   const [data, setData] = useState<{ catalogue: Catalogue | null; current: Item[]; discontinued: Item[] } | null>(null);
   useEffect(() => {
     let active = true;
-    fetch(`/api/catalogues?brand=${encodeURIComponent(brandSlug)}`, { headers: { Accept: "application/json" }, cache: "no-store" })
+    fetch(`/api/catalogues/?brand=${encodeURIComponent(brandSlug)}`, { headers: { Accept: "application/json" }, cache: "no-store" })
       .then((res) => res.ok ? res.json() : { catalogue: null, current: [], discontinued: [] })
       .then((result) => { if (active) setData(result); })
       .catch(() => { if (active) setData({ catalogue: null, current: [], discontinued: [] }); });

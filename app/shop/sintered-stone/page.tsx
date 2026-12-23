@@ -1,3 +1,4 @@
+import "@/app/styles/surfaces.css";
 import type { Metadata } from "next";
 import { ArchitecturalSurfacesPage } from "@/components/ArchitecturalSurfaces";
 import { getPublishedBrands } from "@/lib/brands/db";

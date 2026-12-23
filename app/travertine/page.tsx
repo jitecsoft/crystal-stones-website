@@ -1,3 +1,4 @@
+import "@/app/styles/families.css";
 import type { Metadata } from "next";
 import { FamilyLanding, type FamilyLandingConfig } from "@/components/FamilyLanding";
 

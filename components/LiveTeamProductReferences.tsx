@@ -37,7 +37,7 @@ export function LiveTeamProductReferences({
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/products?${query}`, { headers: { Accept: "application/json" }, cache: "no-store" })
+    fetch(`/api/products/?${query}`, { headers: { Accept: "application/json" }, cache: "no-store" })
       .then((res) => res.ok ? res.json() : { items: [] })
       .then((result: { items?: ProductCard[] }) => { if (active && Array.isArray(result.items)) setCards(result.items); })
       .catch(() => { /* keep the build-time cards on failure */ });

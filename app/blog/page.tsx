@@ -1,3 +1,4 @@
+import "@/app/styles/legacy.css";
 import type { Metadata } from "next";
 import { LegacyLanding } from "@/components/LegacyLanding";
 

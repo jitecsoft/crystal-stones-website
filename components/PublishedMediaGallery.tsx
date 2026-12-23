@@ -11,7 +11,7 @@ export function PublishedMediaGallery({ contentType, slug, fallbackSrc, fallback
   const [items, setItems] = useState<PublishedMedia[]>([]);
   useEffect(() => {
     let active = true;
-    fetch(`/api/media?type=${encodeURIComponent(contentType)}&slug=${encodeURIComponent(slug)}`, { headers: { Accept: "application/json" } })
+    fetch(`/api/media/?type=${encodeURIComponent(contentType)}&slug=${encodeURIComponent(slug)}`, { headers: { Accept: "application/json" } })
       .then((response) => response.ok ? response.json() : { items: [] })
       .then((result: { items?: PublishedMedia[] }) => { if (active && Array.isArray(result.items)) setItems(result.items); })
       .catch(() => { if (active) setItems([]); });

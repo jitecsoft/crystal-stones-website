@@ -252,7 +252,7 @@ export function RequirementBuilder() {
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError("Enter a valid email address or leave email blank and provide a phone number.");
     setBusy(true);
     try {
-      const response = await fetch("/api/enquiries", {
+      const response = await fetch("/api/enquiries/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildEnquiryPayload(form, window.location.pathname))

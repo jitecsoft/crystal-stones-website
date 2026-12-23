@@ -1,3 +1,4 @@
+import "@/app/styles/builder.css";
 import type { Metadata } from "next";
 import { RequirementBuilder } from "@/components/RequirementBuilder";
 

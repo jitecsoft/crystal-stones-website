@@ -1,3 +1,4 @@
+import "@/app/styles/surfaces.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchitecturalBrandPage } from "@/components/ArchitecturalSurfaces";

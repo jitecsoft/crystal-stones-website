@@ -15,7 +15,7 @@ export function CatalogueItemsEditor({ catalogueId }: { catalogueId: string }) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch(`/api/admin/catalogues/${catalogueId}`, {
+      const response = await fetch(`/api/admin/catalogues/${catalogueId}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
@@ -39,7 +39,7 @@ export function CatalogueItemsEditor({ catalogueId }: { catalogueId: string }) {
   async function extract() {
     setExtracting(true); setError(""); setMessage("");
     try {
-      const response = await fetch(`/api/admin/catalogues/${catalogueId}/extract`, { method: "POST" });
+      const response = await fetch(`/api/admin/catalogues/${catalogueId}/extract/`, { method: "POST" });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Could not extract PDF text.");
       const lines: string[] = Array.isArray(result.candidates) ? result.candidates : [];

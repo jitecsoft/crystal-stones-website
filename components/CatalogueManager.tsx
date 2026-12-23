@@ -34,7 +34,7 @@ export function CatalogueManager({ initial, brands = architecturalBrands }: { in
     data.append("items", items);
     data.append("pdf", file);
     try {
-      const response = await fetch("/api/admin/catalogues", { method: "POST", body: data });
+      const response = await fetch("/api/admin/catalogues/", { method: "POST", body: data });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Upload failed.");
       setMessage(result.items
@@ -69,7 +69,7 @@ export function CatalogueManager({ initial, brands = architecturalBrands }: { in
             <strong>{brands.find((brand) => brand.slug === row.brand_slug)?.name ?? row.brand_slug}</strong>
             <span>{row.version_label} · {row.status} · {new Date(row.published_at).toLocaleDateString()}</span>
             <Link href={`/architectural-surfaces/brands/${row.brand_slug}/`} target="_blank" rel="noreferrer">View brand page ↗</Link>
-            <Link href={`/api/admin/catalogues/${row.id}/pdf`} target="_blank" rel="noreferrer">Open PDF privately ↗</Link>
+            <Link href={`/api/admin/catalogues/${row.id}/pdf/`} target="_blank" rel="noreferrer">Open PDF privately ↗</Link>
             {row.status === "active" && <CatalogueItemsEditor catalogueId={row.id} />}
           </li>)}
         </ul> : <p>No catalogues uploaded yet.</p>}

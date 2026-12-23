@@ -27,7 +27,7 @@ export function LiveFamilyReferences({
   useEffect(() => {
     if (!category) return;
     let active = true;
-    fetch(`/api/products?category=${encodeURIComponent(category)}`, { headers: { Accept: "application/json" }, cache: "no-store" })
+    fetch(`/api/products/?category=${encodeURIComponent(category)}`, { headers: { Accept: "application/json" }, cache: "no-store" })
       .then((res) => res.ok ? res.json() : { items: [] })
       .then((result: { items?: ProductCard[] }) => { if (active && Array.isArray(result.items)) setProducts(result.items); })
       .catch(() => { /* keep build-time cards */ });

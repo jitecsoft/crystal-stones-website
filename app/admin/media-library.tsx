@@ -72,7 +72,7 @@ export function MediaLibrary({ assets: initial, products = [], brands = architec
       for (const [key, value] of Object.entries(form)) body.set(key, value);
       if (association) { body.set("contentType", association.split(":")[0]); body.set("entitySlug", association.split(":")[1]); }
       let response: Response;
-      try { response = await fetch("/api/admin/media/upload", { method: "POST", body }); }
+      try { response = await fetch("/api/admin/media/upload/", { method: "POST", body }); }
       catch { setError(`${original.name}: Network error. Check your connection and retry the remaining image batch.`); break; }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -94,7 +94,7 @@ export function MediaLibrary({ assets: initial, products = [], brands = architec
   async function action(asset: Asset, action: "approve" | "publish" | "retry") {
     setError(""); setBusy(true);
     try {
-      const response = await fetch(`/api/admin/media/${asset.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const response = await fetch(`/api/admin/media/${asset.id}/`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Action failed.");
       setAssets((current) => current.map((item) => item.id === asset.id ? { ...item, status: result.status, error_message: null } : item));
@@ -104,7 +104,7 @@ export function MediaLibrary({ assets: initial, products = [], brands = architec
 
   async function saveMetadata(asset: Asset, values: { title: string; altText: string; caption: string; description: string; seoTitle: string; seoDescription: string; attribution: string; usageRights: string; sourceUrl: string; association: string }) {
     const [contentType = "", entitySlug = ""] = values.association.split(":");
-    const response = await fetch(`/api/admin/media/${asset.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save", ...values, contentType, entitySlug }) });
+    const response = await fetch(`/api/admin/media/${asset.id}/`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save", ...values, contentType, entitySlug }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Metadata could not be saved.");
     const association = contentType && entitySlug ? [{ content_type: contentType, entity_slug: entitySlug, placement: "gallery" }] : [];

@@ -1,10 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
+import { siteUrl } from "@/lib/site";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const origin = request.nextUrl.origin;
+  const origin = siteUrl;
   const linkHeader = `<${origin}/llms.txt>; rel="llms", <${origin}/index.md>; rel="alternate"; type="text/markdown"`;
 
   // Agent-friendly homepage: RFC 8288 Link header for every request, and a

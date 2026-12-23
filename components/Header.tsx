@@ -135,7 +135,7 @@ export function Header() {
   const loadBrands = useCallback(() => {
     if (brandsRequested.current) return;
     brandsRequested.current = true;
-    fetch("/api/brands", { headers: { Accept: "application/json" } })
+    fetch("/api/brands/", { headers: { Accept: "application/json" } })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => { if (Array.isArray(data?.brands) && data.brands.length) setBrands(data.brands); })
       .catch(() => { brandsRequested.current = false; });

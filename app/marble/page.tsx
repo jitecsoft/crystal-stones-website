@@ -1,3 +1,4 @@
+import "@/app/styles/marble.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ImportedMarbleCatalogue } from "@/components/ImportedMarbleCatalogue";
