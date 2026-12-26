@@ -67,8 +67,8 @@ function marbleImageFor(slug: string, name: string): MarbleImage {
   const limited = Math.max(photo.width, photo.height) < 1200;
   return {
     src: photo.src, alt: photo.alt,
-    attribution: `Wikimedia Commons · ${photo.author} · ${photo.license}`,
-    usage: `${photo.title} · ${limited ? "Limited-resolution reference" : "Named-stone reference"}; not a current lot`,
+    attribution: photo.sourceKind === "supplier" ? "" : photo.author,
+    usage: limited ? "Small reference image. Request a full slab photo before choosing." : "Reference photograph. Confirm the actual slab before ordering.",
     illustrative: true,
   };
 }

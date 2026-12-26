@@ -1,4 +1,4 @@
-import { pendingStonePhoto } from "../stone-reference-photos";
+import { pendingStonePhoto, stoneReferencePhotos } from "../stone-reference-photos";
 import { isNaturalStoneCategory } from "./raw-blocks";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig, hasSupabaseConfig } from "@/lib/supabase/config";
@@ -187,9 +187,21 @@ export function applicationImageForProduct(product: Pick<CatalogueProduct, "name
   ceramic: "/images/catalogue/materials/pexels-porcelain-application.webp"
 };
 
-/** Named natural stones must not inherit a photograph of a different stone. */
-export function fallbackCoverForProduct(product: { name: string; category: string; subfamily?: string; colours?: string[]; origin_country?: string }): { url: string; alt: string; note: string } {
+/** Explicitly scoped to these published entries. Team media takes priority at each call site. */
+const onyxReferences = new Map([
+  ["diamante-arancio", { photo: "arancio-onyx", note: "Arancio onyx colour reference. Request the actual Diamante Arancio slab for comparison." }],
+  ["rainbow-onyx-raw-quarry-block", { photo: "rainbow-onyx-block", note: "Rainbow onyx block reference. Confirm the available block on enquiry." }],
+  ["white-onyx-marble", { photo: "white-onyx", note: "White onyx slab reference. Confirm translucency and veining with a current slab photo." }],
+]);
+
+/** A matching colour alone cannot identify a named product. */
+export function fallbackCoverForProduct(product: { slug?: string; name: string; category: string; subfamily?: string; colours?: string[]; origin_country?: string }): { url: string; alt: string; note: string } {
   const category = effectiveCategorySlug(product) as ProductCategorySlug;
+  const match = category === "onyx" && product.slug ? onyxReferences.get(product.slug) : undefined;
+  if (match) {
+    const reference = stoneReferencePhotos[match.photo];
+    if (reference) return { url: reference.src, alt: reference.alt, note: match.note };
+  }
   if (isNaturalStoneCategory(category)) return {
     url: pendingStonePhoto,
     alt: `Photograph of ${product.name} available on request`,

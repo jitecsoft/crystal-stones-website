@@ -48,7 +48,7 @@ const stoneFamilies = [
   },
 ];
 
-const featuredSlugs = ["statuario", "calacatta-gold", "bardiglio", "portoro"];
+const featuredSlugs = ["statuario", "calacatta-gold", "bardiglio", "nero-marquina"];
 const featuredVarieties = featuredSlugs
   .map((slug) => importedMarbleVarieties.find((item) => item.slug === slug))
   .filter((item): item is ImportedMarbleVariety => Boolean(item));
@@ -173,7 +173,7 @@ export function HomePage() {
             <Link className="button button-dark" href="/marble/">Browse all imported marble <span aria-hidden="true">↗</span></Link>
             <Link className="home-text-link" href={marbleBrief}>Start a sourcing brief</Link>
           </div>
-          <p className="image-disclosure">Catalogue imagery is illustrative until approved, variety-specific slab photography is supplied.</p>
+          <p className="image-disclosure">Explore the reference photos below and ask us for the latest slab images.</p>
         </div>
       </section>
 

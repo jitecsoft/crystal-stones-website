@@ -55,7 +55,7 @@ export function LiveTeamProductReferences({
         <div className="material-grid">
           {cards.map((card) => <ProductReferenceCard key={card.id} {...card} />)}
         </div>
-        <p className="note">Published Crystal Stones photography and catalogue entries. Specifications and current availability are confirmed on enquiry.</p>
+        <p className="note">Reference photos show typical material variation. Ask us for photos of the available lot.</p>
       </div>
     </section>
   );

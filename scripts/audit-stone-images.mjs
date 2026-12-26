@@ -59,8 +59,12 @@ for (const [slug, photo] of Object.entries(stoneReferencePhotos)) {
   const { width, height } = await sharp(file).metadata();
   check(width === photo.width && height === photo.height, `Incorrect dimensions: ${slug}`);
   check(width <= photo.originalWidth && height <= photo.originalHeight, `Upscaled photograph: ${slug}`);
-  check(photo.author && photo.license && photo.licenseUrl && photo.sourceUrl, `Missing attribution: ${slug}`);
+  check(photo.author && photo.license && (photo.licenseUrl || photo.sourceKind === "supplier") && photo.sourceUrl, `Missing attribution: ${slug}`);
 }
+const expectedOnyx = ["diamante-arancio", "rainbow-onyx-raw-quarry-block", "white-onyx-marble"];
+const onyxCovers = expectedOnyx.map(slug => fallbackCoverForProduct({ slug, name: slug, category: "onyx" }).url);
+check(new Set(onyxCovers).size === expectedOnyx.length && !onyxCovers.includes(pendingStonePhoto), "Onyx entries need distinct images");
+check(fallbackCoverForProduct({slug: expectedOnyx[0], name: "Other", category: "granite"}).url === pendingStonePhoto, "An onyx image leaked into granite");
 const pending = importedMarbleVarieties.filter((item) => item.image.pending);
 for (const item of importedMarbleVarieties) {
   check(item.image.pending ? item.image.src === pendingStonePhoto && Boolean(stonePhotoResearch[item.slug]) : item.image.src === stoneReferencePhotos[item.slug]?.src, `Incorrect variety mapping: ${item.slug}`);
@@ -77,8 +81,8 @@ const belowUhd = Object.entries(stoneReferencePhotos).filter(([, p]) =>
   Math.max(p.width, p.height) < 3840 || Math.min(p.width, p.height) < 2160);
 console.log(`UHD or larger: ${seen.size - belowUhd.length}/${seen.size} distinct references.`);
 console.log("Below UHD:", belowUhd.map(([slug]) => slug).join(", "));
+check(!pending.length, "Missing variety photos");
 if (process.argv.includes("--require-uhd")) {
-  check(!pending.length, "Missing approved variety photos");
   check(!belowUhd.length, "References below 3840 × 2160 (either orientation)");
 }
 console.log("Pending:", pending.map(item => item.name).join(", "));

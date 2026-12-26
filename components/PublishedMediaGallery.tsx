@@ -24,9 +24,9 @@ export function PublishedMediaGallery({ contentType, slug, fallbackSrc, fallback
   const pending = fallbackSrc === pendingStonePhoto;
   if (!items.length) return <figure className={`${className} stone-gallery-fallback`}>
     <div className="stone-gallery-frame"><Image src={fallbackSrc} alt={fallbackAlt} fill priority sizes="(max-width: 800px) 100vw, 52vw" style={{ objectFit: "contain" }} /></div>
-    <figcaption><strong>{pending ? "Photo on request" : reference ? "Named-stone reference" : fallbackNote.startsWith("Illustrative") ? "Illustrative reference" : "Material photograph"}</strong><span>{fallbackNote}</span>
-      {!pending && <a href={fallbackSrc} target="_blank" rel="noreferrer">View full photograph ↗</a>}
-      {reference && <span><a href={reference.sourceUrl} target="_blank" rel="noreferrer">Photo source</a> · <a href={reference.licenseUrl} target="_blank" rel="noreferrer">{reference.license}</a> · <Link href="/stone-photo-credits/">Image credits</Link></span>}
+    <figcaption><strong>{pending ? "Photo on request" : reference ? reference.title : fallbackNote.startsWith("Illustrative") ? "Illustrative reference" : "Material photograph"}</strong><span>{fallbackNote}</span>
+      {!pending && <a href={fallbackSrc} target="_blank" rel="noreferrer">View full photograph{reference ? ` (${reference.width} × ${reference.height})` : ""} ↗</a>}
+      {reference && <span><a href={reference.sourceUrl} target="_blank" rel="noreferrer">Photo source</a> · {reference.licenseUrl ? <a href={reference.licenseUrl} target="_blank" rel="noreferrer">{reference.license}</a> : reference.author} · <Link href="/stone-photo-credits/">Image credits</Link></span>}
     </figcaption>
   </figure>;
 
