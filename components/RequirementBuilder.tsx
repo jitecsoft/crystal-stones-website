@@ -48,6 +48,8 @@ export function RequirementBuilder() {
   const [showTech, setShowTech] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
+  const submissionRef = useRef<{ body: string; key: string } | null>(null);
   const [success, setSuccess] = useState<{ reference: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -246,23 +248,32 @@ export function RequirementBuilder() {
   };
 
   const submit = async () => {
+    if (submittingRef.current) return;
     setError("");
     if (!form.name.trim()) return setError("Please enter your name.");
     if (!form.email.trim() && !form.phone.trim()) return setError("Please provide an email address or phone number.");
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError("Enter a valid email address or leave email blank and provide a phone number.");
+    submittingRef.current = true;
     setBusy(true);
     try {
+      const body = JSON.stringify(buildEnquiryPayload(form, window.location.pathname));
+      // Reuse the same opaque key on retry, but generate a fresh one when the customer changes the brief.
+      if (submissionRef.current?.body !== body) submissionRef.current = { body, key: `${new Date().getUTCFullYear()}-${crypto.randomUUID()}` };
       const response = await fetch("/api/enquiries/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildEnquiryPayload(form, window.location.pathname))
+        headers: { "Content-Type": "application/json", "X-Requirement-Id": submissionRef.current!.key },
+        body
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "We could not submit your request. Please try again.");
+      if (!response.ok) {
+        if (response.status === 409) submissionRef.current = null;
+        throw new Error(data.error || "We could not submit your request. Please try again.");
+      }
       setSuccess({ reference: data.reference });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
     } finally {
+      submittingRef.current = false;
       setBusy(false);
     }
   };
