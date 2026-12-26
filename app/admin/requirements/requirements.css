@@ -16,7 +16,7 @@
 .requirement-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px; border-bottom: 1px solid var(--line); }
 .requirement-panel-heading h2 { font: 26px/1.2 var(--serif); margin: 0; }
 .requirement-panel-heading small { color: var(--muted); font-size: 10px; }
-.requirement-inbox-row { display: flex; gap: 12px; justify-content: space-between; align-items: start; padding: 16px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.requirement-inbox-row { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 16px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
 .requirement-inbox-row:hover, .requirement-inbox-row[aria-current="page"] { background: #f3f0e8; border-left-color: var(--clay); }
 .requirement-inbox-row > span { display: grid; min-width: 0; gap: 6px; }
 .requirement-inbox-row strong { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
