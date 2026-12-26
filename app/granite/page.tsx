@@ -15,8 +15,8 @@ const config: FamilyLandingConfig = {
   title: <>Granite, shaped by <em>purpose.</em></>,
   intro: "A hard-wearing natural stone with a broad colour and finish range, used across kitchens, floors, stairs and exterior architecture. The right granite depends on the application, the finish and the slab actually available.",
   heroImage: "/images/catalogue/stone-reference/silver-grey-granite.webp",
-  heroAlt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
-  heroCaption: "Azul Platino granite sample · Reference photograph; not current stock",
+  heroAlt: "Polished silver-grey granite with black mineral grains; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Polished silver-grey granite with black mineral grains · Reference photograph; not current stock",
   facts: [
     { label: "Formats", value: "Slabs, cut-to-size, tiles" },
     { label: "Finishes", value: "Polished, honed, flamed, leathered" },

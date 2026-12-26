@@ -29,7 +29,7 @@ const stoneCategories = [
     name: "Granite",
     href: "/granite/",
     image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
-    alt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
+    alt: "Polished silver-grey granite with black mineral grains; reference photograph, not current Crystal Stones stock",
     blurb: "Hard-wearing granite for countertops, floors and exteriors."
   },
   {
@@ -50,7 +50,7 @@ const stoneCategories = [
     name: "Sandstone",
     href: "/sandstone/",
     image: "/images/catalogue/stone-reference/layered-sandstone.webp",
-    alt: "Natural layered sandstone texture from Australia; reference photograph, not current Crystal Stones stock",
+    alt: "Iron-rich sandstone specimen with visible bedding; reference photograph, not current Crystal Stones stock",
     blurb: "Warm sedimentary stone for facades and landscape."
   },
   {

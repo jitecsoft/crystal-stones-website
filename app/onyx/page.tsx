@@ -14,9 +14,9 @@ const config: FamilyLandingConfig = {
   eyebrow: "Natural stone · Decorative surfaces",
   title: <>Onyx, for a <em>decisive</em> interior.</>,
   intro: "A translucent, heavily patterned stone used where a surface should lead the room. Onyx rewards a precise brief: lighting intent, slab condition, reinforcement and fabrication all need to be understood before the material is committed.",
-  heroImage: "/images/catalogue/stone-reference/amber-onyx.webp",
-  heroAlt: "Banded warm-toned Pakistani onyx specimen; reference photograph, not current Crystal Stones stock",
-  heroCaption: "Banded warm-toned Pakistani onyx specimen · Reference photograph; not current stock",
+  heroImage: "/images/catalogue/stone-reference/red-onyx.webp",
+  heroAlt: "Eskişehir Kırmızı red onyx marble sample; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Eskişehir Kırmızı red onyx marble sample · Reference photograph; not current stock",
   facts: [
     { label: "Character", value: "Translucent, patterned, fragile" },
     { label: "Formats", value: "Bookmatched slabs" },

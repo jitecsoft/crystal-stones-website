@@ -15,8 +15,8 @@ const config: FamilyLandingConfig = {
   title: <>Sandstone, grounded in <em>place.</em></>,
   intro: "A layered sedimentary stone with an earthy, architectural character. Sandstone works hard in facades, floors and landscape settings, provided the right grade, finish and exposure details are confirmed for the project.",
   heroImage: "/images/catalogue/stone-reference/layered-sandstone.webp",
-  heroAlt: "Natural layered sandstone texture from Australia; reference photograph, not current Crystal Stones stock",
-  heroCaption: "Natural layered sandstone texture from Australia · Reference photograph; not current stock",
+  heroAlt: "Iron-rich sandstone specimen with visible bedding; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Iron-rich sandstone specimen with visible bedding · Reference photograph; not current stock",
   facts: [
     { label: "Character", value: "Layered, earthy, sedimentary" },
     { label: "Finishes", value: "Natural, honed, sandblasted" },

@@ -4,7 +4,7 @@
  * Reads the real catalogue modules (through a small TypeScript require hook),
  * then reports:
  *   1. different named stones that resolve to the same image file
- *   2. obvious colour mismatches (a red stone on a brown image, etc.)
+ *   2. missing credits, incorrect mappings and image dimensions
  *   3. image files that do not exist under public/
  *
  * Run with: node scripts/audit-stone-images.mjs
@@ -73,7 +73,14 @@ for (const category of ["marble","indian-marble","granite","quartzite","onyx","s
   check(fallbackCoverForProduct({ name: "Unphotographed stone", category }).url === pendingStonePhoto, `Misleading named product fallback: ${category}`);
 }
 console.log(`Imported marble: ${importedMarbleVarieties.length - pending.length} documented photos, ${pending.length} pending approved photos.`);
-console.log(`All distinct documented references: ${seen.size}; ${Object.values(stoneReferencePhotos).filter(p => Math.max(p.width,p.height) >= 3840).length} with long edge >= 3840px.`);
+const belowUhd = Object.entries(stoneReferencePhotos).filter(([, p]) =>
+  Math.max(p.width, p.height) < 3840 || Math.min(p.width, p.height) < 2160);
+console.log(`UHD or larger: ${seen.size - belowUhd.length}/${seen.size} distinct references.`);
+console.log("Below UHD:", belowUhd.map(([slug]) => slug).join(", "));
+if (process.argv.includes("--require-uhd")) {
+  check(!pending.length, "Missing approved variety photos");
+  check(!belowUhd.length, "References below 3840 × 2160 (either orientation)");
+}
 console.log("Pending:", pending.map(item => item.name).join(", "));
 console.log(`Audit issues: ${issues}`);
 process.exitCode = issues ? 1 : 0;

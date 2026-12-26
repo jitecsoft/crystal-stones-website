@@ -25,7 +25,7 @@ const stoneFamilies = [
     name: "Granite",
     blurb: "Hard-wearing surfaces across colour and finish directions.",
     image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
-    alt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
+    alt: "Polished silver-grey granite with black mineral grains; reference photograph, not current Crystal Stones stock",
     className: "",
   },
   {

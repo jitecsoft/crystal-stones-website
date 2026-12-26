@@ -27,7 +27,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/calacatta-gold.webp",
     applicationImage: {
       src: "/images/catalogue/imported-marble/marble-feature-hero.webp",
-      alt: "Calacatta Gold marble slab in a warehouse; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative interior with white bookmatched marble feature wall and island counter"
     },
     illustrative: true
   },
@@ -42,7 +42,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
     applicationImage: {
       src: "/images/neolith-interior.webp",
-      alt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative kitchen interior with a grey stone island and worktops"
     },
     illustrative: true
   },
@@ -57,7 +57,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/warm-travertine.webp",
     applicationImage: {
       src: "/images/home-hero.webp",
-      alt: "Travertino Etrusco stone surface; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative warm beige interior with stone feature wall and island counter"
     },
     illustrative: true
   },
@@ -72,7 +72,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/dramatic-quartzite.webp",
     applicationImage: {
       src: "/images/catalogue/interiors/interior-blue-kitchen.webp",
-      alt: "Renoir Blue quartzite surface; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative kitchen with dramatic stone worktops and a marble backsplash"
     },
     illustrative: true
   },
@@ -87,7 +87,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/dark-granite.webp",
     applicationImage: {
       src: "/images/neolith-interior.webp",
-      alt: "Absolute Black Zimbabwe commercial granite (dolerite) sample; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative kitchen interior with stone worktops and island"
     },
     illustrative: true
   },
@@ -102,7 +102,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/amber-onyx.webp",
     applicationImage: {
       src: "/images/catalogue/interiors/interior-backlit-bar.webp",
-      alt: "Banded warm-toned Pakistani onyx specimen; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative bar counter with a backlit onyx and marble feature wall"
     },
     illustrative: true
   },
@@ -117,7 +117,7 @@ export const materials: Material[] = [
     image: "/images/catalogue/stone-reference/layered-sandstone.webp",
     applicationImage: {
       src: "/images/catalogue/natural-stone-families/sandstone-outdoor.webp",
-      alt: "Natural layered sandstone texture from Australia; reference photograph, not current Crystal Stones stock"
+      alt: "Illustrative sandstone in an exterior, landscape context"
     },
     illustrative: true
   },

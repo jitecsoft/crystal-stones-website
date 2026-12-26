@@ -9,16 +9,16 @@ export const stoneReferencePhotos: Record<string, StoneReferencePhoto> = {
   "statuario": {
     "src": "/images/catalogue/stone-reference/statuario.webp",
     "title": "Statuario Venato marble sample",
-    "alt": "Statuario Venato marble sample; reference photograph, not current Crystal Stones stock",
+    "alt": "Statuario Venato marble sample · reference specimen",
     "author": "Lysippos",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carrara_Sta-ven.JPG",
     "originalWidth": 4368,
     "originalHeight": 2222,
-    "width": 4096,
-    "height": 2084,
-    "changes": "Converted to WebP; proportionally resized. No colour or pattern alteration."
+    "width": 4368,
+    "height": 2222,
+    "changes": "Converted to WebP at full resolution."
   },
   "calacatta-gold": {
     "src": "/images/catalogue/stone-reference/calacatta-gold.webp",
@@ -232,31 +232,31 @@ export const stoneReferencePhotos: Record<string, StoneReferencePhoto> = {
   },
   "silver-grey-granite": {
     "src": "/images/catalogue/stone-reference/silver-grey-granite.webp",
-    "title": "Azul Platino granite sample",
-    "alt": "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
-    "author": "Lysippos",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Granite_Azul_Platino_-_es.jpg",
-    "originalWidth": 2301,
-    "originalHeight": 3495,
-    "width": 2301,
-    "height": 3495,
-    "changes": "Converted to WebP. No colour or pattern alteration."
+    "title": "Polished silver-grey granite with black mineral grains",
+    "alt": "Polished silver-grey granite with black mineral grains · reference specimen",
+    "author": "James St. John",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Granite_(cut_%26_polished_surface).jpg",
+    "originalWidth": 5152,
+    "originalHeight": 3472,
+    "width": 5152,
+    "height": 3472,
+    "changes": "Converted to WebP at full resolution."
   },
   "dark-granite": {
     "src": "/images/catalogue/stone-reference/dark-granite.webp",
-    "title": "Absolute Black Zimbabwe commercial granite (dolerite) sample",
-    "alt": "Absolute Black Zimbabwe commercial granite (dolerite) sample; reference photograph, not current Crystal Stones stock",
-    "author": "Lysippos",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dolerite_Nero_Assoluto_Z_-_zw.jpg",
-    "originalWidth": 2326,
-    "originalHeight": 3540,
-    "width": 2326,
-    "height": 3540,
-    "changes": "Converted to WebP. No colour or pattern alteration."
+    "title": "Semi-polished black granite surface",
+    "alt": "Semi-polished black granite surface · reference specimen",
+    "author": "Biswarup Ganguly",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Granite_-_Kolkata_2011-07-29_4090.JPG",
+    "originalWidth": 4288,
+    "originalHeight": 2848,
+    "width": 4288,
+    "height": 2848,
+    "changes": "Converted to WebP at full resolution."
   },
   "warm-travertine": {
     "src": "/images/catalogue/stone-reference/warm-travertine.webp",
@@ -302,17 +302,17 @@ export const stoneReferencePhotos: Record<string, StoneReferencePhoto> = {
   },
   "layered-sandstone": {
     "src": "/images/catalogue/stone-reference/layered-sandstone.webp",
-    "title": "Natural layered sandstone texture from Australia",
-    "alt": "Natural layered sandstone texture from Australia; reference photograph, not current Crystal Stones stock",
-    "author": "cogdogblog",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sandstone_Texture_(2688380112).jpg",
-    "originalWidth": 1800,
-    "originalHeight": 1350,
-    "width": 1800,
-    "height": 1350,
-    "changes": "Converted to WebP. No colour or pattern alteration."
+    "title": "Iron-rich sandstone specimen with visible bedding",
+    "alt": "Iron-rich sandstone specimen with visible bedding · reference specimen",
+    "author": "Amcyrus2012",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ferruginous_Sandstone_(banded).JPG",
+    "originalWidth": 4608,
+    "originalHeight": 3072,
+    "width": 4608,
+    "height": 3072,
+    "changes": "Converted to WebP at full resolution."
   },
   "burdur-beige": {
     "src": "/images/catalogue/imported-marble/commons-burdur-beige-marble.webp",
@@ -327,6 +327,20 @@ export const stoneReferencePhotos: Record<string, StoneReferencePhoto> = {
     "width": 300,
     "height": 300,
     "changes": "Existing WebP conversion, no new upscale."
+  },
+  "red-onyx": {
+    "src": "/images/catalogue/stone-reference/red-onyx.webp",
+    "title": "Eskişehir Kırmızı red onyx marble sample",
+    "alt": "Eskişehir Kırmızı red onyx marble sample · reference specimen",
+    "author": "Lysippos",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Onyx_marble_Eskisehir_kirmizi_-_tr.jpg",
+    "originalWidth": 3791,
+    "originalHeight": 5924,
+    "width": 3791,
+    "height": 5924,
+    "changes": "Converted to WebP at full resolution."
   }
 };
 /** External research leads only; no permission to reproduce these photographs has been established. */
