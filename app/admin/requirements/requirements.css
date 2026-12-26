@@ -1,0 +1,82 @@
+.requirement-nav { flex-wrap: wrap; gap: 4px 22px; }
+.requirement-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.requirement-metrics > div { padding: 20px; border: 1px solid var(--line); background: var(--white); display: grid; align-content: start; gap: 9px; }
+.requirement-metrics span, .requirement-metrics small { color: var(--muted); font-size: 11px; }
+.requirement-metrics strong { font: 38px/1 var(--serif); }
+.requirement-metrics .requirement-mode { font-size: 23px; }
+.requirement-settings { border: 1px solid var(--line); background: var(--white); padding: 18px 22px; margin-bottom: 28px; }
+.requirement-settings summary, .requirement-original summary { cursor: pointer; font-weight: 650; font-size: 14px; }
+.requirement-settings-form { margin-top: 20px; max-width: 850px; }
+.requirement-settings-form button { justify-self: start; }
+.requirement-admin .requirement-check { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.5; }
+.requirement-admin .requirement-check input { margin: 2px 0 0; width: 16px; min-height: 16px; height: 16px; flex: 0 0 16px; }
+.requirement-settings code { overflow-wrap: anywhere; }
+.requirement-workbench { display: grid; grid-template-columns: minmax(240px, .9fr) minmax(0, 1.75fr); align-items: start; gap: 16px; }
+.requirement-inbox, .requirement-detail { background: var(--white); border: 1px solid var(--line); min-width: 0; }
+.requirement-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px; border-bottom: 1px solid var(--line); }
+.requirement-panel-heading h2 { font: 26px/1.2 var(--serif); margin: 0; }
+.requirement-panel-heading small { color: var(--muted); font-size: 10px; }
+.requirement-inbox-row { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 16px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.requirement-inbox-row:hover, .requirement-inbox-row[aria-current="page"] { background: #f3f0e8; border-left-color: var(--clay); }
+.requirement-inbox-row > span { display: grid; min-width: 0; gap: 6px; }
+.requirement-inbox-row strong { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+.requirement-inbox-row small, .requirement-record-meta { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.requirement-inbox-end { text-align: right; flex-shrink: 0; max-width: 43%; justify-items: end; }
+.requirement-status-accepted { color: #315b35; background: #e6efe5; }
+.requirement-status-uncertain, .requirement-status-failed { color: #812d26; background: #f6e5e2; }
+.requirement-status-draft { color: #72551e; background: #f5ecd9; }
+.requirement-detail { padding: 22px; }
+.requirement-detail .requirement-panel-heading { padding: 0 0 15px; }
+.requirement-detail .eyebrow { display: block; margin-bottom: 8px; }
+.requirement-record-meta { display: flex; gap: 10px 18px; flex-wrap: wrap; padding: 14px 0; }
+.requirement-original { border: 1px solid var(--line); padding: 12px; margin: 8px 0 23px; }
+.requirement-original pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 var(--sans); margin: 14px 0 0; }
+.requirement-preview-title { margin: 0 0 16px; font: 23px/1.2 var(--serif); }
+.requirement-draft textarea { min-height: 460px; line-height: 1.6; }
+.requirement-draft button, .requirement-send button { justify-self: start; }
+.requirement-empty { padding: 28px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.requirement-empty h2 { color: var(--ink); font: 25px/1.2 var(--serif); margin: 0 0 10px; }
+.requirement-send { display: grid; gap: 14px; padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--line); }
+.requirement-send button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 900px) { .requirement-workbench { grid-template-columns: 1fr; } .requirement-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 480px) { .requirement-metrics > div { padding: 13px; } .requirement-metrics strong { font-size: 30px; } .requirement-metrics .requirement-mode { font-size: 18px; } .requirement-detail { padding: 14px; } }
+.requirement-live { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); background: var(--white); font-size: 11px; white-space: nowrap; }
+.requirement-live > span { width: 7px; height: 7px; border-radius: 50%; background: #867a55; }
+.requirement-metrics > a { padding: 20px; border: 1px solid var(--line); background: var(--white); display: grid; align-content: start; gap: 9px; color: inherit; }
+.requirement-metrics > a:hover { border-color: var(--clay); background: #f8f6ef; }
+.requirement-setting-summary { font-size: 10px; color: var(--muted); margin-left: 12px; font-weight: 400; }
+.requirement-filters { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+.requirement-filters > a { font-size: 11px; border: 1px solid var(--line); padding: 7px 9px; border-radius: 4px; }
+.requirement-filters > a:hover, .requirement-filters > a[aria-current="page"] { color: var(--white); background: var(--ink); border-color: var(--ink); }
+.requirement-search { padding: 12px 15px; border-bottom: 1px solid var(--line); }
+.requirement-search label { font-size: 11px; font-weight: 650; display: block; margin-bottom: 7px; }
+.requirement-search > div { display: flex; gap: 8px; }
+.requirement-search input { width: 100%; min-width: 0; border: 1px solid var(--line); padding: 10px; font: inherit; font-size: 12px; }
+.requirement-search button { min-height: 0; padding: 10px 14px; }
+.requirement-stage-new { background: #eee9d7; color: #755b20; }
+.requirement-stage-reviewing, .requirement-stage-preparing-quote { background: #e4eaf0; color: #2f4961; }
+.requirement-stage-awaiting-details { background: #f5ecd9; color: #72551e; }
+.requirement-stage-won, .requirement-stage-quote-sent { background: #e5eee4; color: #35583a; }
+.requirement-stage-closed { background: #eeeae2; color: #676457; }
+.requirement-due { color: #9b4c2c !important; font-weight: 650; }
+.requirement-quantities { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.requirement-quantities > div { background: #f6f3ec; padding: 13px; display: grid; gap: 7px; }
+.requirement-quantities span { font-size: 11px; color: var(--muted); }
+.requirement-quantities strong { font: 25px/1.1 var(--serif); }
+.requirement-quantities strong small { font: 11px var(--sans); }
+.requirement-alert { padding: 12px; color: #72551e; background: #f8f0dd; border-left: 3px solid #967b3a; font-size: 12px; line-height: 1.55; }
+.requirement-operations { margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.requirement-section-heading { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+.requirement-section-heading h3 { font: 23px/1.25 var(--serif); margin: 0; }
+.requirement-section-heading .requirement-due { font-size: 11px; }
+.requirement-checklist { border: 1px solid var(--line); margin: 0; padding: 13px; display: grid; gap: 12px; }
+.requirement-checklist legend { padding: 0 6px; font-size: 12px; font-weight: 650; }
+.requirement-timeline { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.requirement-timeline li { border-left: 2px solid var(--line); padding-left: 12px; font-size: 12px; }
+.requirement-timeline small { color: var(--muted); display: block; margin: 4px 0; }
+.requirement-timeline p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.requirement-notify { margin-top: 8px; padding-top: 0; border: none; }
+@media(max-width: 480px) { .requirement-live { white-space: normal; } .requirement-metrics > a { padding: 13px; } .requirement-quantities { grid-template-columns: 1fr; } .requirement-quantities > div { grid-template-columns: 1fr auto; align-items: center; } }
+.requirement-follow-up { margin: 26px 0 0; }
+.requirement-followup-template { margin-top: 14px; }
+.requirement-copy-actions { display: flex; flex-wrap: wrap; gap: 10px; }

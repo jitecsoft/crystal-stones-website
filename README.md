@@ -65,7 +65,7 @@ Set these environment variables before accepting real leads:
 
 The example uses `http://localhost:3000` so local canonical URLs, sitemap entries and structured data stay local. Set a site URL explicitly for any approved staging or production environment.
 
-Without these settings, the endpoint deliberately returns a clear 503 message rather than falsely claiming an enquiry was received. Before production, add appropriate rate limiting, bot protection, privacy notice/consent, monitoring, and ideally persistent CRM/database storage. The current endpoint sends email only and does not persist a CRM record.
+Without these settings, ordinary enquiry submissions return a clear 503. Requirement Builder submissions can still succeed when the private archive is writable, with the mail configuration issue shown in the admin workspace. Before production, add appropriate rate limiting, bot protection, privacy notice/consent, monitoring, and ideally persistent CRM/database storage. Requirement Builder submissions are archived before email delivery in the private requirements workspace below; other enquiry routes continue to send email only.
 
 ## Before launch — required work
 
@@ -154,3 +154,34 @@ Gemini preset: `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/ope
 Never put the provider key in a `NEXT_PUBLIC_` variable.
 
 Do not copy production secrets into Git or share hosting passwords in chat.
+
+## Requirement Builder customer replies
+
+Open `/admin/requirements/` with an invited **administrator** account. New Requirement Builder submissions are written to the private store **before** the team notification or customer acknowledgement is attempted. A mail outage cannot erase a successfully archived lead. A browser retry with an unchanged brief reuses its original reference within the same form session. If the archive is unavailable, the existing internal notification is the fallback, and the Node log records the reference. Other enquiry routes retain the existing email-only behaviour.
+
+The private sales workspace shows new requirements, follow-ups due, the quotation pipeline and email attention. It recalculates the order area from the individual measured spaces rather than trusting client totals. Each request has a stage, assigned person, suggested follow-up date (same India calendar day for ASAP requests, next day otherwise), quotation reference, five-point verification checklist and internal activity log. A quotation cannot be marked as sent or won until the administrator supplies a reference and completes the checklist. Marking a stage never sends a quotation or email; a suggested stage-specific follow-up draft can be edited and copied into the email client for human review. For historical enquiries the team must use existing email records; they are not backfilled.
+
+- **Review first** (default): each new submission creates a personalised, editable draft. Save edits, check the recipient, then approve the saved draft.
+- **Automatic**: opt in from the settings and confirm. New requirements with email addresses receive a personalised acknowledgement, subject to safety limits (one per recipient per UTC day and at most 20 total per UTC day; excess entries remain drafts). There is no retroactive automatic sending. Customer emails require a matching browser request Origin and configured site URL. They are not proof of a verified email address; the auto mode is best used after adding suitable bot protection.
+- **Collection only**: capture the form for review without generating a draft.
+- The standard opening and closing are editable. The response uses deterministic, field-specific rules for each material/space, measured area and allowance, technical choices, project logistics and missing details; free-text notes are analysed for mentions of additional spaces but not reproduced. No new AI API credentials or third-party AI processing are needed. Stock, price, suitability, fabrication arrangements and delivery dates require human verification.
+- Internal notifications and customer replies have distinct persisted send claims and provider idempotency keys. The dashboard reports provider acceptance, not inbox delivery. An explicitly rejected internal notification or missing mail configuration can be manually retried after correction. Ambiguous sends and accepted messages are not retried. Check the Resend provider log (message ID if available) before manual contact. Customer acknowledgements have no blind retry; review delivery and use manual follow-up if needed.
+- Automatic follow-up emails and quotations are never sent based on a stage change. The only optional unattended message is the initial acknowledgement.
+
+### Hostinger configuration and persistence
+
+Use the existing `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` and `NEXT_PUBLIC_SITE_URL=https://crystalstones.co.in`. The sender must be verified by Resend; customer replies are directed to the configured enquiry inbox. No Supabase migration is necessary: the existing administrator sign-in controls access to the workspace.
+
+The settings, submissions, follow-up history, notification status and sending claims live in the Node account's private `~/.crystal-stones/requirements` by default. In hPanel, set `REQUIREMENT_DATA_DIR` to a persistent writable absolute path **outside** the app checkout, `public` and `public_html`, for example a private folder in the hosting account's home directory. Restart/redeploy the Node app and confirm the path displayed in the admin settings. Do not use a public directory or a symlink. The dedicated directory and its data subdirectories must be private (0700). Keep this directory and its backups confidential; it contains customer contact details. The data store is designed for one Node hosting account sharing a local persistent filesystem, not distributed replicas. Restrict access, back up and periodically remove records and old rate-limit markers according to your retention policy; the dashboard lists the latest 100 records. Earlier submissions already delivered by email are not imported.
+
+### Deployment acceptance checks
+
+1. Build the release branch with `npm ci`, `npm test` and `npm run build`. In Hostinger hPanel, keep the current deployment available for rollback, select the merged release commit on `main`, and deploy/rebuild the Node application.
+2. Confirm the production environment contains the existing Resend and Supabase sign-in settings (do not expose their values). Visit `/admin/requirements/` and check that the private directory is accessible and the mode is Review first.
+3. Submit a new **test** brief with a staff-owned email from Requirement Builder. Check the reference, archived original specs, recalculated quantities, the team notification's status and the customer reply draft. A missing application must be flagged as incomplete.
+4. Save a revised draft, verify the staff-owned recipient and send the approved test once. Verify provider status and the actual mailbox. Check that resending the same reference is blocked.
+5. In a staging/safe test environment, simulate an email failure and an HTTP retry: the lead must stay archived and each reference must remain unique. Keep ambiguous delivery in the provider-review queue; never deliberately disrupt production email for a test.
+6. Set the follow-up date, stage, owner and note, then confirm a quotation cannot be marked as sent before the checklist and reference are populated. Confirm the follow-up draft can be copied without sending.
+7. Enable automatic acknowledgement only after the above checks and appropriate public-form bot protection. Quotations and subsequent messages remain manually reviewed. Check hPanel after redeployment to confirm the private directory persists.
+
+If the release fails, return Hostinger to the previous known-good application commit. Do not delete the private requirement directory or place it under the web root; it holds business records and contact details.
