@@ -24,7 +24,7 @@ export const materials: Material[] = [
     finish: ["Polished", "Honed"],
     applications: ["Flooring", "Feature walls", "Vanities"],
     summary: "A bright, expressive marble look for statement interiors. Confirm exact stone identity and lot availability before specification.",
-    image: "/images/catalogue/imported-marble/pexels-white-marble.webp",
+    image: "/images/catalogue/stone-reference/calacatta-gold.webp",
     applicationImage: {
       src: "/images/catalogue/imported-marble/marble-feature-hero.webp",
       alt: "Illustrative interior with white bookmatched marble feature wall and island counter"
@@ -39,7 +39,7 @@ export const materials: Material[] = [
     finish: ["Polished", "Honed", "Flamed"],
     applications: ["Flooring", "Countertops", "Exterior"],
     summary: "A versatile grey-toned granite reference for residential and commercial applications.",
-    image: "/images/catalogue/materials/pexels-granite.webp",
+    image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
     applicationImage: {
       src: "/images/neolith-interior.webp",
       alt: "Illustrative kitchen interior with a grey stone island and worktops"
@@ -54,7 +54,7 @@ export const materials: Material[] = [
     finish: ["Honed", "Brushed"],
     applications: ["Flooring", "Wall cladding", "Bathrooms"],
     summary: "Warm, layered natural texture for calm interiors and architectural detailing.",
-    image: "/images/catalogue/natural-stone-families/travertine.webp",
+    image: "/images/catalogue/stone-reference/warm-travertine.webp",
     applicationImage: {
       src: "/images/home-hero.webp",
       alt: "Illustrative warm beige interior with stone feature wall and island counter"
@@ -69,7 +69,7 @@ export const materials: Material[] = [
     finish: ["Polished", "Honed"],
     applications: ["Countertops", "Feature walls", "Furniture"],
     summary: "A dramatic stone direction for feature surfaces; confirm technical suitability for the intended use.",
-    image: "/images/catalogue/materials/pexels-quartzite.webp",
+    image: "/images/catalogue/stone-reference/dramatic-quartzite.webp",
     applicationImage: {
       src: "/images/catalogue/interiors/interior-blue-kitchen.webp",
       alt: "Illustrative kitchen with dramatic stone worktops and a marble backsplash"
@@ -84,7 +84,7 @@ export const materials: Material[] = [
     finish: ["Polished", "Flamed", "Leathered"],
     applications: ["Countertops", "Flooring", "Exterior"],
     summary: "A dark-toned granite reference for bold, durable-looking surface schemes.",
-    image: "/images/catalogue/materials/pexels-dark-granite.webp",
+    image: "/images/catalogue/stone-reference/dark-granite.webp",
     applicationImage: {
       src: "/images/neolith-interior.webp",
       alt: "Illustrative kitchen interior with stone worktops and island"
@@ -99,7 +99,7 @@ export const materials: Material[] = [
     finish: ["Polished", "Honed"],
     applications: ["Feature walls", "Backlit panels", "Vanities"],
     summary: "A translucent, patterned onyx direction for expressive feature surfaces. Backlighting, slab condition and reinforcement need project-specific review.",
-    image: "/images/catalogue/natural-stone-families/onyx-amber.webp",
+    image: "/images/catalogue/stone-reference/amber-onyx.webp",
     applicationImage: {
       src: "/images/catalogue/interiors/interior-backlit-bar.webp",
       alt: "Illustrative bar counter with a backlit onyx and marble feature wall"
@@ -114,7 +114,7 @@ export const materials: Material[] = [
     finish: ["Natural / sawn", "Honed", "Sandblasted"],
     applications: ["Facade / exterior", "Flooring", "Landscape"],
     summary: "A warm, layered sedimentary stone direction for architectural and landscape use. Confirm porosity, finish and exposure suitability.",
-    image: "/images/catalogue/natural-stone-families/sandstone.webp",
+    image: "/images/catalogue/stone-reference/layered-sandstone.webp",
     applicationImage: {
       src: "/images/catalogue/natural-stone-families/sandstone-outdoor.webp",
       alt: "Illustrative sandstone in an exterior, landscape context"

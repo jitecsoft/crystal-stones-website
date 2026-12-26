@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PublishedMediaGallery } from "@/components/PublishedMediaGallery";
 import { getPublishedRawBlock, type PublishedRawBlock } from "@/lib/media/published";
 import { isNaturalStoneCategory } from "@/lib/products/raw-blocks";
+import { stoneReferencePhotos } from "@/lib/stone-reference-photos";
 import { materials } from "@/lib/materials";
 import {
   applicationImageForProduct,
@@ -62,7 +63,7 @@ type CoverInfo = { url: string; alt: string; note: string; teamPhoto: boolean };
 function ProductDetails({ product, cover, rawBlock }: { product: CatalogueProduct; cover: CoverInfo; rawBlock: PublishedRawBlock | null }) {
   const category = productCategory(effectiveCategorySlug(product));
   const categoryLabel = productCategoryLabel(effectiveCategorySlug(product));
-  const applicationImage = applicationImageForProduct(product);
+  const applicationImage = isNaturalStoneCategory(effectiveCategorySlug(product)) ? null : applicationImageForProduct(product);
   const origin = [product.origin_country, product.origin_region].filter(Boolean).join(" · ");
   const rows = [
     ["Category", categoryLabel],
@@ -131,8 +132,9 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
       patterns: [],
       applications: material.applications
     });
+    const referencePhoto = stoneReferencePhotos[material.slug === "calacatta-style-marble" ? "calacatta-gold" : material.slug];
     return <main><section className="material-detail">
-      <PublishedMediaGallery contentType="material" slug={material.slug} fallbackSrc={material.image} fallbackAlt={`${material.name} illustrative material reference`} fallbackNote="Illustrative material image · Exact product photography is not yet connected" className="material-detail__gallery" />
+      <PublishedMediaGallery contentType="material" slug={material.slug} fallbackSrc={material.image} fallbackAlt={referencePhoto?.alt ?? `${material.name} illustrative material reference`} fallbackNote={referencePhoto ? `Reference photograph by ${referencePhoto.author}. Confirm the available lot on enquiry.` : "Illustrative material image · Exact product photography is not yet connected"} className="material-detail__gallery" />
       <div><div className="breadcrumb"><Link href="/">Home</Link> / <Link href="/all-materials/">Materials</Link> / {material.family}</div><div className="eyebrow">{material.family}</div><h1>{material.name}</h1><p className="muted">{material.summary}</p><div className="spec-list"><div className="spec-row"><span>Colour direction</span><b>{material.colour}</b></div><div className="spec-row"><span>Possible finishes</span><b>{material.finish.join(", ")}</b></div><div className="spec-row"><span>Applications</span><b>{material.applications.join(", ")}</b></div><div className="spec-row"><span>Availability</span><b>Confirm on enquiry</b></div></div><p className="note">Illustrative reference only. Exact stone identity, origin, slab dimensions, technical properties and current stock must be confirmed by Crystal Stones.</p><Link className="button button-dark" href={`/requirement-builder/?material=${encodeURIComponent(material.family)}&colour=${encodeURIComponent(material.colour)}&stone=${encodeURIComponent(material.name)}`}>Build a requirement for this material ↗</Link></div>
     </section>
     {materialApplicationImage && <section className="application-showcase">
@@ -155,7 +157,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
   const cover: CoverInfo = await getProductCover(product) ?? {
     url: fallbackCover.url,
     alt: fallbackCover.alt,
-    note: `${fallbackCover.note} · Published product photography appears here once the team attaches images`,
+    note: fallbackCover.note,
     teamPhoto: false,
   };
   return <ProductDetails product={product} cover={cover} rawBlock={isNaturalStoneCategory(product.category) ? await getPublishedRawBlock(product.slug) : null} />;

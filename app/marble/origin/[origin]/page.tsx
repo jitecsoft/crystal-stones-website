@@ -55,7 +55,7 @@ export default async function MarbleOriginPage({ params }: Props) {
       {heroImage && <p className="origin-hero__credit">{heroImage.caption} · {heroImage.attribution} · Not a current lot</p>}
     </section>
     <section className="marble-results-section"><div className="section-shell">
-      <div className="section-intro"><div><p className="eyebrow">{products.length} starter entries</p><h2>Search this origin group.</h2></div><p>Varieties with a freely licensed photograph of the named stone are credited as reference photos; the rest use a clearly marked colour-matched illustration. None of the images show a current lot.</p></div>
+      <div className="section-intro"><div><p className="eyebrow">{products.length} varieties</p><h2>Search this origin group.</h2></div><p>Compare the reference photographs, then request current slab images to check colour and veining.</p></div>
       {products.length ? <ImportedMarbleCatalogue products={products} lockedOrigin={origin.name} /> : <div className="catalogue-empty"><p className="eyebrow">Origin collection in progress</p><h2>No varieties are published for this origin yet.</h2><p>We will add entries once the origin, stone family and commercial relevance are verified.</p><Link className="button button-dark" href="/requirement-builder/?material=Marble">Ask us to source a variety</Link></div>}
     </div></section>
   </main>;

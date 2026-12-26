@@ -98,6 +98,7 @@ export function Footer() {
         <span>© {new Date().getFullYear()} | Designed &amp; Developed by <a href="https://jitecsoft.com" target="_blank" rel="noreferrer">JitecSoft</a></span>
         <span>Variety imagery is illustrative. Origin, technical details and availability are confirmed by lot.</span>
         <span className="footer-legal">
+          <Link href="/stone-photo-credits/">Stone photo credits</Link>
           <a href={`${currentSite}/privacy-policy/`} target="_blank" rel="noreferrer">Privacy</a>
           <a href={`${currentSite}/terms-and-conditions/`} target="_blank" rel="noreferrer">Terms</a>
           <a href={`${currentSite}/cookie-policy/`} target="_blank" rel="noreferrer">Cookies</a>

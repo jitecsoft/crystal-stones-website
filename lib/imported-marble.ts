@@ -4,6 +4,7 @@
  * the named product/lot. This data file is the supported product-entry workflow.
  */
 
+import { pendingStonePhoto, stoneReferencePhotos } from "./stone-reference-photos";
 import { applicationImageForProduct } from "./products/db";
 import type { ProductCategorySlug } from "./products/categories";
 
@@ -40,6 +41,7 @@ export type ImportedMarbleVariety = {
     attribution: string;
     usage: string;
     illustrative: boolean;
+    pending?: boolean;
   };
   technicalDocuments: { label: string; href: string; verifiedAt: string }[];
   availability: "enquiry-based" | "confirmed-available" | "unavailable";
@@ -52,197 +54,23 @@ const researchDate = "2026-11-04";
 
 type MarbleImage = ImportedMarbleVariety["image"];
 
-const marbleImages: Record<"white" | "beige" | "grey" | "dark" | "pink" | "brown", MarbleImage> = {
-  white: {
-    src: "/images/catalogue/imported-marble/pexels-white-marble.webp",
-    alt: "Illustrative white marble surface with soft grey veining; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
+function marbleImageFor(slug: string, name: string): MarbleImage {
+  const photo = stoneReferencePhotos[slug];
+  if (!photo) return {
+    src: pendingStonePhoto,
+    alt: `Photograph of ${name} available on request`,
+    attribution: "",
+    usage: "Request a current slab photograph; an approved variety-specific reference is not yet available.",
     illustrative: true,
-  },
-  beige: {
-    src: "/images/catalogue/imported-marble/pexels-beige-marble.webp",
-    alt: "Illustrative warm beige stone surface; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
+    pending: true,
+  };
+  const limited = Math.max(photo.width, photo.height) < 1200;
+  return {
+    src: photo.src, alt: photo.alt,
+    attribution: photo.sourceKind === "supplier" ? "" : photo.author,
+    usage: limited ? "Small reference image. Request a full slab photo before choosing." : "Reference photograph. Confirm the actual slab before ordering.",
     illustrative: true,
-  },
-  grey: {
-    src: "/images/catalogue/imported-marble/pexels-grey-marble.webp",
-    alt: "Illustrative grey marble surface with tonal movement; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
-    illustrative: true,
-  },
-  dark: {
-    src: "/images/catalogue/imported-marble/pexels-dark-marble.webp",
-    alt: "Illustrative dark marble surface with pale veining; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
-    illustrative: true,
-  },
-  pink: {
-    src: "/images/catalogue/imported-marble/pexels-pink-marble.webp",
-    alt: "Illustrative muted pink marble surface; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
-    illustrative: true,
-  },
-  brown: {
-    src: "/images/catalogue/imported-marble/pexels-brown-marble.webp",
-    alt: "Illustrative warm brown and gold stone surface; not a photograph of the named variety or a current slab",
-    attribution: "Pexels stock photography · colour-matched illustration",
-    usage: "Colour-matched illustration only; replace with approved variety-specific photography before launch",
-    illustrative: true,
-  },
-};
-
-/**
- * Per-variety reference imagery. Entries are photographs of the named stone
- * (Wikimedia Commons) or a closely colour/pattern-matched surface (Pexels);
- * none are current lots, so every alt/usage string says so. Italian, Turkish,
- * Spanish, Greek and Portuguese varieties with a free, honestly attributable
- * photograph are listed here. Varieties without an entry fall back to the
- * colour-matched illustrative images below.
- */
-const varietyImageOverrides: Record<string, MarbleImage> = {
-  statuario: {
-    src: "/images/catalogue/imported-marble/commons-statuario-marble.webp",
-    alt: "Reference photograph of a Statuario Venato slab from the Carrara district, white ground with bold grey veining; not a current lot",
-    attribution: "Wikimedia Commons · Lysippos · CC BY-SA 3.0",
-    usage: "Reference photograph of the named variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "calacatta-gold": {
-    src: "/images/catalogue/imported-marble/pexels-calacatta-gold-marble.webp",
-    alt: "Interior surface in warm gold-veined marble, shown as a character reference for Calacatta Gold; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for veining character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  carrara: {
-    src: "/images/catalogue/imported-marble/pexels-carrara-marble.webp",
-    alt: "Quarry face in the Carrara marble district, the source region of Carrara marble; not a slab or a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Source-region quarry photograph; not a photograph of a supplied slab",
-    illustrative: true,
-  },
-  arabescato: {
-    src: "/images/catalogue/imported-marble/pexels-arabescato-marble.webp",
-    alt: "White marble surface with grey arabesque veining, shown as a character reference for Arabescato; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for veining character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  "lasa-white": {
-    src: "/images/catalogue/imported-marble/pexels-lasa-white-marble.webp",
-    alt: "Pale ivory-white stone surface with soft movement, shown as a character reference for Lasa White; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for tone and character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  botticino: {
-    src: "/images/catalogue/imported-marble/pexels-botticino-marble.webp",
-    alt: "Warm beige layered stone surface, shown as a character reference for Botticino; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for tone and character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  "perlato-sicilia": {
-    src: "/images/catalogue/imported-marble/pexels-perlato-sicilia-marble.webp",
-    alt: "Warm beige marble surface with fine veining, shown as a character reference for Perlato Sicilia; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for tone and character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  portoro: {
-    src: "/images/catalogue/imported-marble/commons-portoro-marble.webp",
-    alt: "Reference photograph of a Portoro marble slab, black ground with dramatic gold veining; not a current lot",
-    attribution: "Wikimedia Commons · Bodroza · CC BY-SA 4.0",
-    usage: "Reference photograph of the named variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "rosso-levanto": {
-    src: "/images/catalogue/imported-marble/commons-rosso-levanto-marble.webp",
-    alt: "Reference photograph of a Rosso Levanto marble slab, deep red ground with white branching veins; not a current lot",
-    attribution: "Wikimedia Commons · Graeme Bartlett · CC BY-SA 3.0",
-    usage: "Reference photograph of the named variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "giallo-siena": {
-    src: "/images/catalogue/imported-marble/commons-giallo-siena-marble.webp",
-    alt: "Reference photograph of a Giallo di Siena marble slab, golden-yellow ground with pale movement; not a current lot",
-    attribution: "Wikimedia Commons · Lysippos · CC BY-SA 2.0 DE",
-    usage: "Reference photograph of the named variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  bardiglio: {
-    src: "/images/catalogue/imported-marble/commons-bardiglio-marble.webp",
-    alt: "Reference photograph of a Bardiglio marble slab, blue-grey ground with darker veining; not a current lot",
-    attribution: "Wikimedia Commons · Rolle-Stone · Public domain",
-    usage: "Reference photograph of the named variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "grigio-orobico": {
-    src: "/images/catalogue/imported-marble/pexels-grigio-orobico-marble.webp",
-    alt: "Polished grey marble slab with white and golden veining, shown as a character reference for Grigio Orobico; not a current lot",
-    attribution: "Pexels stock photography",
-    usage: "Reference imagery for veining character; not a photograph of a current slab",
-    illustrative: true,
-  },
-  "burdur-beige": {
-    src: "/images/catalogue/imported-marble/commons-burdur-beige-marble.webp",
-    alt: "Reference photograph of Burdur beige marble from the Burdur region of Turkey; not a current lot",
-    attribution: "Wikimedia Commons · CC BY-SA 3.0",
-    usage: "Reference photograph of the named Turkish variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "milas-lilac": {
-    src: "/images/catalogue/imported-marble/commons-milas-lilac-marble.webp",
-    alt: "Reference photograph of Milas Lilac marble from the Milas area of Turkey, with a scale marker; not a current lot",
-    attribution: "Wikimedia Commons · CC BY-SA 4.0",
-    usage: "Reference photograph of the named Turkish variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "crema-marfil": {
-    src: "/images/catalogue/imported-marble/commons-crema-marfil-marble.webp",
-    alt: "Reference photograph of a Crema Marfil marble surface from the Alicante region of Spain; not a current lot",
-    attribution: "Wikimedia Commons · Panoramio · CC BY 3.0",
-    usage: "Reference photograph of the named Spanish material; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  "thassos-white": {
-    src: "/images/catalogue/imported-marble/commons-thassos-marble.webp",
-    alt: "Reference photograph of Thassos marble from the Greek island of Thassos, white crystalline structure; not a current lot",
-    attribution: "Wikimedia Commons · public domain",
-    usage: "Reference photograph of the named Greek variety; confirm the specific lot before specification",
-    illustrative: true,
-  },
-  estremoz: {
-    src: "/images/catalogue/imported-marble/commons-estremoz-rose-marble.webp",
-    alt: "Reference photograph of Estremoz Rose marble from the Estremoz district of Portugal, with a scale marker; not a current lot",
-    attribution: "Wikimedia Commons · CC BY-SA 4.0",
-    usage: "Reference photograph of the named Portuguese material; confirm the specific lot before specification",
-    illustrative: true,
-  },
-};
-
-function marbleImageFor(colours: string[], name: string): MarbleImage {
-  const search = name.toLowerCase();
-  if (/viola|lilac|rosa|pink|rosso|rojo|red/.test(search)) return marbleImages.pink;
-  if (/portoro|nero|marquina|dark|black/.test(search)) return marbleImages.dark;
-  if (/brown|marron|emperador/.test(search)) return marbleImages.brown;
-  if (/giallo|gold|beige|marfil|botticino|siena|crema|diana|ottoman/.test(search)) return marbleImages.beige;
-  if (/grigio|grey|gray|bardiglio|orobico|tundra|cloud/.test(search)) return marbleImages.grey;
-  if (/carrara|statuario|white|thassos|lasa|afyon|mugla|marmara/.test(search)) return marbleImages.white;
-
-  const colourSearch = colours.join(" ").toLowerCase();
-  if (/lilac|pink|red|rose/.test(colourSearch)) return marbleImages.pink;
-  if (/black/.test(colourSearch)) return marbleImages.dark;
-  if (/brown/.test(colourSearch)) return marbleImages.brown;
-  if (/beige|ivory/.test(colourSearch)) return marbleImages.beige;
-  if (/grey|blue/.test(colourSearch)) return marbleImages.grey;
-  return marbleImages.white;
+  };
 }
 
 const carraraQuarries = "https://www.igfmarmi.it/en/marble-quarries/";
@@ -266,7 +94,7 @@ const estremozSource = "https://iugs-geoheritage.org/geoheritage_stones/estremoz
 function variety(input: Omit<ImportedMarbleVariety, "image" | "technicalDocuments" | "availability" | "availabilityVerifiedAt" | "seoTitle" | "seoDescription">): ImportedMarbleVariety {
   return {
     ...input,
-    image: varietyImageOverrides[input.slug] ?? marbleImageFor(input.colours, input.name),
+    image: marbleImageFor(input.slug, input.name),
     technicalDocuments: [],
     availability: "enquiry-based",
     availabilityVerifiedAt: null,
@@ -323,37 +151,16 @@ export const marbleOrigins: { slug: MarbleOriginSlug; name: string; country?: Ma
 ];
 
 /** Named-stone reference image for each origin hero. Attribution is shown on the page. */
-export const originHeroImages: Partial<Record<MarbleOriginSlug, { src: string; alt: string; caption: string; attribution: string }>> = {
-  italy: {
-    src: "/images/catalogue/imported-marble/commons-statuario-marble.webp",
-    alt: "Reference photograph of Statuario marble from the Carrara district of Italy; not a current lot",
-    caption: "Statuario · Carrara district, Italy",
-    attribution: "Wikimedia Commons · Lysippos · CC BY-SA 3.0",
-  },
-  turkey: {
-    src: "/images/catalogue/imported-marble/commons-burdur-beige-marble.webp",
-    alt: "Reference photograph of Burdur beige marble from the Burdur region of Turkey; not a current lot",
-    caption: "Burdur Beige · Burdur, Turkey",
-    attribution: "Wikimedia Commons · CC BY-SA 3.0",
-  },
-  spain: {
-    src: "/images/catalogue/imported-marble/commons-crema-marfil-marble.webp",
-    alt: "Reference photograph of Crema Marfil marble from the Alicante region of Spain; not a current lot",
-    caption: "Crema Marfil · Alicante, Spain",
-    attribution: "Wikimedia Commons · Panoramio · CC BY 3.0",
-  },
-  greece: {
-    src: "/images/catalogue/imported-marble/commons-thassos-marble.webp",
-    alt: "Reference photograph of Thassos marble from the Greek island of Thassos; not a current lot",
-    caption: "Thassos White · Thassos, Greece",
-    attribution: "Wikimedia Commons · public domain",
-  },
-  portugal: {
-    src: "/images/catalogue/imported-marble/commons-estremoz-rose-marble.webp",
-    alt: "Reference photograph of Estremoz Rose marble from the Estremoz district of Portugal; not a current lot",
-    caption: "Estremoz Rose · Estremoz, Portugal",
-    attribution: "Wikimedia Commons · CC BY-SA 4.0",
-  },
+function originPhoto(slug: string, caption: string) {
+  const photo = stoneReferencePhotos[slug];
+  return { src: photo.src, alt: photo.alt, caption, attribution: `${photo.author} · ${photo.license}` };
+}
+export const originHeroImages: Partial<Record<MarbleOriginSlug, ReturnType<typeof originPhoto>>> = {
+  italy: originPhoto("statuario", "Statuario Venato · Carrara district, Italy"),
+  turkey: originPhoto("marmara-white", "Marmara White · Marmara Island, Turkey"),
+  spain: originPhoto("crema-marfil", "Crema Marfil · Alicante, Spain"),
+  greece: originPhoto("thassos-white", "Thassos White · crystalline specimen, Greece"),
+  portugal: originPhoto("estremoz", "Estremoz Rose · Portugal"),
 };
 
 export function productsForOrigin(slug: MarbleOriginSlug) {

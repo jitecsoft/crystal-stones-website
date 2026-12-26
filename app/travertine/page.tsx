@@ -14,9 +14,9 @@ const config: FamilyLandingConfig = {
   eyebrow: "Natural stone · Material family",
   title: <>Travertine, warm by <em>nature.</em></>,
   intro: "A layered, warm-toned stone that brings quiet texture to floors, walls and bathrooms. Its surface can be filled or left open, honed or brushed; that choice changes both the look and the maintenance story.",
-  heroImage: "/images/catalogue/natural-stone-families/travertine.webp",
-  heroAlt: "Illustrative close-up of a warm beige travertine surface with natural pitting",
-  heroCaption: "Illustrative travertine study · Filling and finish vary by product",
+  heroImage: "/images/catalogue/stone-reference/warm-travertine.webp",
+  heroAlt: "Travertino Etrusco stone surface; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Travertino Etrusco stone surface · Reference photograph; not current stock",
   facts: [
     { label: "Character", value: "Layered, porous, warm-toned" },
     { label: "Finishes", value: "Honed, brushed, filled or open" },

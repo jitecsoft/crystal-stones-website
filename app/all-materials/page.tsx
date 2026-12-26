@@ -14,50 +14,50 @@ const stoneCategories = [
   {
     name: "Marble",
     href: "/marble/",
-    image: "/images/catalogue/imported-marble/marble-family-collection.webp",
-    alt: "Illustrative arrangement of imported marble samples",
+    image: "/images/catalogue/stone-reference/statuario.webp",
+    alt: "Statuario Venato marble sample; reference photograph, not current Crystal Stones stock",
     blurb: "Imported natural marble by origin and variety."
   },
   {
     name: "Indian marble",
     href: "/marble/indian/",
-    image: "/images/catalogue/imported-marble/marble-family-collection.webp",
-    alt: "Illustrative arrangement of marble samples in several tones",
+    image: "/images/catalogue/stone-reference/indian-marble.webp",
+    alt: "Salumbar Pink marble sample from Rajasthan; reference photograph, not current Crystal Stones stock",
     blurb: "Marble offered from India, confirmed quarry and lot on enquiry."
   },
   {
     name: "Granite",
     href: "/granite/",
-    image: "/images/catalogue/natural-stone-families/granite-family-collection.webp",
-    alt: "Illustrative arrangement of granite samples in several tones",
+    image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
+    alt: "Polished silver-grey granite with black mineral grains; reference photograph, not current Crystal Stones stock",
     blurb: "Hard-wearing granite for countertops, floors and exteriors."
   },
   {
     name: "Quartzite",
     href: "/material/dramatic-quartzite/",
-    image: "/images/catalogue/materials/pexels-quartzite.webp",
-    alt: "Illustrative quartzite surface with dramatic movement",
+    image: "/images/catalogue/stone-reference/dramatic-quartzite.webp",
+    alt: "Renoir Blue quartzite surface; reference photograph, not current Crystal Stones stock",
     blurb: "Dramatic natural quartzite for feature surfaces."
   },
   {
     name: "Onyx",
     href: "/onyx/",
-    image: "/images/catalogue/natural-stone-families/onyx-amber.webp",
-    alt: "Illustrative amber onyx surface with translucent banding",
+    image: "/images/catalogue/stone-reference/amber-onyx.webp",
+    alt: "Banded warm-toned Pakistani onyx specimen; reference photograph, not current Crystal Stones stock",
     blurb: "Translucent onyx for backlit and feature applications."
   },
   {
     name: "Sandstone",
     href: "/sandstone/",
-    image: "/images/catalogue/natural-stone-families/sandstone.webp",
-    alt: "Illustrative layered sandstone surface",
+    image: "/images/catalogue/stone-reference/layered-sandstone.webp",
+    alt: "Iron-rich sandstone specimen with visible bedding; reference photograph, not current Crystal Stones stock",
     blurb: "Warm sedimentary stone for facades and landscape."
   },
   {
     name: "Travertine & limestone",
     href: "/travertine/",
-    image: "/images/catalogue/natural-stone-families/travertine.webp",
-    alt: "Illustrative warm travertine surface",
+    image: "/images/catalogue/stone-reference/warm-travertine.webp",
+    alt: "Travertino Etrusco stone surface; reference photograph, not current Crystal Stones stock",
     blurb: "Warm-toned stone for floors, walls and details."
   },
   {

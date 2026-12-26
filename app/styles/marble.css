@@ -527,3 +527,11 @@
   .marble-filters__search { grid-column: auto; }
   .spec-row { font-size: 9px; }
 }
+
+/* Preserve the whole specimen and scale markers in the detail view. */
+figure.stone-gallery-fallback { display: flex; flex-direction: column; width: 100%; min-height: 0; aspect-ratio: auto; align-self: start; }
+.stone-gallery-frame { position: relative; width: 100%; aspect-ratio: 1.12; }
+figure.stone-gallery-fallback > figcaption { position: static; padding: 14px; font-size: 12px; line-height: 1.5; }
+figure.stone-gallery-fallback > figcaption strong { font-size: 13px; }
+.published-media-gallery .published-media-item img { object-fit: contain; }
+.stone-gallery-fallback figcaption a, .published-media-item figcaption a { text-decoration: underline; }

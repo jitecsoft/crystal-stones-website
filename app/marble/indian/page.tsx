@@ -14,9 +14,9 @@ const config: FamilyLandingConfig = {
   eyebrow: "Marble · Indian category",
   title: <>Indian marble, <em>considered by project.</em></>,
   intro: "A dedicated space for marble offered from India. Regional names and appearances vary, so we present published entries with their photographs and leave quarry, lithology and lot confirmation to the enquiry stage.",
-  heroImage: "/images/catalogue/imported-marble/marble-family-collection.webp",
-  heroAlt: "Illustrative arrangement of marble samples in white, beige, brown and coloured tones",
-  heroCaption: "Illustrative marble references · Not a representation of current Indian quarry stock",
+  heroImage: "/images/catalogue/stone-reference/indian-marble.webp",
+  heroAlt: "Salumbar Pink marble sample from Rajasthan; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Salumbar Pink marble sample from Rajasthan · Reference photograph; not current stock",
   facts: [
     { label: "Category", value: "Indian marble" },
     { label: "Selection", value: "Colour, pattern and finish" },
