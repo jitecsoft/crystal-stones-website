@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { pendingStonePhoto, stoneReferencePhotos } from "@/lib/stone-reference-photos";
 import { useEffect, useState } from "react";
 
 type PublishedMedia = { id: string; title: string; alt: string; caption: string; attribution: string; variant: string; width: number; height: number; placement: string; position: number; url: string };
@@ -18,15 +20,20 @@ export function PublishedMediaGallery({ contentType, slug, fallbackSrc, fallback
     return () => { active = false; };
   }, [contentType, slug]);
 
-  if (!items.length) return <figure className={className}>
+  const reference = Object.values(stoneReferencePhotos).find((photo) => photo.src === fallbackSrc);
+  const pending = fallbackSrc === pendingStonePhoto;
+  if (!items.length) return <figure className={`${className} stone-gallery-fallback`}>
     <Image src={fallbackSrc} alt={fallbackAlt} fill priority sizes="(max-width: 800px) 100vw, 52vw" />
-    <figcaption><strong>Illustrative development image</strong><span>{fallbackNote}</span></figcaption>
+    <figcaption><strong>{pending ? "Photo on request" : reference ? "Named-stone reference" : fallbackNote.startsWith("Illustrative") ? "Illustrative reference" : "Material photograph"}</strong><span>{fallbackNote}</span>
+      {!pending && <a href={fallbackSrc} target="_blank" rel="noreferrer">View full photograph ↗</a>}
+      {reference && <span><a href={reference.sourceUrl} target="_blank" rel="noreferrer">Photo source</a> · <a href={reference.licenseUrl} target="_blank" rel="noreferrer">{reference.license}</a> · <Link href="/stone-photo-credits/">Image credits</Link></span>}
+    </figcaption>
   </figure>;
 
   return <div className={`published-media-gallery ${className}`} aria-label="Published product images">
     {items.map((item) => <figure className="published-media-item" key={`${item.id}-${item.variant}`}>
       <Image src={item.url} alt={item.alt || item.title || ""} width={item.width} height={item.height} unoptimized sizes="(max-width: 800px) 100vw, 52vw" priority={item.position === 0} />
-      {(item.caption || item.attribution) && <figcaption>{item.caption && <span>{item.caption}</span>}{item.attribution && <small>{item.attribution}</small>}</figcaption>}
+      {<figcaption><a href={item.url} target="_blank" rel="noreferrer">View full photograph ↗</a>{item.caption && <span>{item.caption}</span>}{item.attribution && <small>{item.attribution}</small>}</figcaption>}
     </figure>)}
   </div>;
 }

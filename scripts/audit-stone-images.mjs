@@ -42,121 +42,38 @@ const { importedMarbleVarieties } = require(path.join(root, "lib/imported-marble
 const { materials } = require(path.join(root, "lib/materials.ts"));
 const { fallbackCoverForProduct } = require(path.join(root, "lib/products/db.ts"));
 
-const COLOUR_GROUPS = {
-  white: ["white", "bianco", "blanc", "thassos", "lasa", "afyon", "mugla", "marmara", "carrara", "statuario", "arabescato", "pearl", "ivory", "snow", "alabaster"],
-  beige: ["beige", "cream", "crema", "marfil", "botticino", "giallo", "gold", "siena", "diana", "royal", "ottoman", "bilecik", "burdur", "sand", "honey", "amber", "taupe"],
-  grey: ["grey", "gray", "grigio", "bardiglio", "orobico", "tundra", "cloud", "invisible", "volakas", "silver", "smoke"],
-  dark: ["black", "nero", "marquina", "portoro", "dark", "onyx"],
-  brown: ["brown", "marron", "emperador", "bronze", "walnut", "noce", "chocolate"],
-  red: ["red", "rosso", "rojo", "rose", "pink", "rosa", "viola", "lilac", "arancio", "orange", "coral", "rainbow", "terracotta"],
-};
 
-const IMAGE_COLOUR = {
-  "pexels-white-marble": "white",
-  "commons-statuario-marble": "white",
-  "commons-thassos-marble": "white",
-  "pexels-lasa-white-marble": "white",
-  "pexels-carrara-marble": "white",
-  "pexels-arabescato-marble": "white",
-  "pexels-beige-marble": "beige",
-  "commons-burdur-beige-marble": "beige",
-  "commons-crema-marfil-marble": "beige",
-  "commons-giallo-siena-marble": "beige",
-  "pexels-botticino-marble": "beige",
-  "pexels-calacatta-gold-marble": "beige",
-  "pexels-perlato-sicilia-marble": "beige",
-  "pexels-grey-marble": "grey",
-  "commons-bardiglio-marble": "grey",
-  "pexels-grigio-orobico-marble": "grey",
-  "pexels-dark-marble": "dark",
-  "commons-portoro-marble": "dark",
-  "pexels-brown-marble": "brown",
-  "commons-rosso-levanto-marble": "red",
-  "pexels-pink-marble": "red",
-  "commons-milas-lilac-marble": "red",
-  "commons-estremoz-rose-marble": "red",
-  "onyx": "red",
-  "onyx-bright": "red",
-  "onyx-amber": "beige",
-};
-
-const imageKey = (src) => path.basename(src, path.extname(src));
-const imageColour = (src) => IMAGE_COLOUR[imageKey(src)] ?? null;
-
-function expectedColours({ name, colours }) {
-  const expected = new Set();
-  const haystack = `${name} ${colours.join(" ")}`.toLowerCase();
-  for (const [group, words] of Object.entries(COLOUR_GROUPS)) {
-    if (words.some((word) => haystack.includes(word))) expected.add(group);
-  }
-  return expected;
+const { stoneReferencePhotos, stonePhotoResearch, pendingStonePhoto } = require(path.join(root, "lib/stone-reference-photos.ts"));
+const { createHash } = await import("node:crypto");
+const sharp = require("sharp");
+const seen = new Map();
+let issues = 0;
+function check(condition, message) { if (!condition) { console.error(message); issues++; } }
+for (const [slug, photo] of Object.entries(stoneReferencePhotos)) {
+  const file = path.join(root, "public", photo.src);
+  check(fs.existsSync(file), `Missing photograph: ${slug}`);
+  if (!fs.existsSync(file)) continue;
+  const hash = createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  check(!seen.has(hash), `Duplicate photograph: ${slug} and ${seen.get(hash)}`);
+  seen.set(hash, slug);
+  const { width, height } = await sharp(file).metadata();
+  check(width === photo.width && height === photo.height, `Incorrect dimensions: ${slug}`);
+  check(width <= photo.originalWidth && height <= photo.originalHeight, `Upscaled photograph: ${slug}`);
+  check(photo.author && photo.license && photo.licenseUrl && photo.sourceUrl, `Missing attribution: ${slug}`);
 }
-
-const problems = [];
-const rows = [];
-
-for (const variety of importedMarbleVarieties) {
-  const src = variety.image.src;
-  const assigned = imageColour(src);
-  const expected = expectedColours(variety);
-  const mismatch = assigned && expected.size > 0 && !expected.has(assigned);
-  rows.push({ name: variety.name, slug: variety.slug, src, assigned, expected: [...expected].join("/"), mismatch });
-  if (mismatch) problems.push(`Colour mismatch: ${variety.name} is ${[...expected].join("/")} but uses ${imageKey(src)} (${assigned}).`);
+const pending = importedMarbleVarieties.filter((item) => item.image.pending);
+for (const item of importedMarbleVarieties) {
+  check(item.image.pending ? item.image.src === pendingStonePhoto && Boolean(stonePhotoResearch[item.slug]) : item.image.src === stoneReferencePhotos[item.slug]?.src, `Incorrect variety mapping: ${item.slug}`);
 }
-
-const byImage = new Map();
-for (const row of rows) {
-  if (!byImage.has(row.src)) byImage.set(row.src, []);
-  byImage.get(row.src).push(row.name);
+for (const material of materials.filter((item) => item.slug !== "porcelain-surface")) {
+  const slug = material.slug === "calacatta-style-marble" ? "calacatta-gold" : material.slug;
+  check(material.image === stoneReferencePhotos[slug]?.src, `Incorrect family reference: ${material.slug}`);
 }
-for (const [src, names] of byImage) {
-  if (names.length > 1) problems.push(`Shared image: ${names.join(", ")} all use ${imageKey(src)}.`);
+for (const category of ["marble","indian-marble","granite","quartzite","onyx","sandstone","travertine-limestone"]) {
+  check(fallbackCoverForProduct({ name: "Unphotographed stone", category }).url === pendingStonePhoto, `Misleading named product fallback: ${category}`);
 }
-
-// Published-product fallbacks (the onyx bug that started this audit).
-const onyxCases = [
-  { name: "Diamante Arancio", category: "onyx", subfamily: "onyx-amber", colours: ["Orange"] },
-  { name: "Rainbow Onyx Raw Quarry Block", category: "onyx", subfamily: "onyx-pink-red", colours: ["Pink", "Red"] },
-  { name: "White Onyx Marble", category: "onyx", subfamily: "onyx-white", colours: ["White"] },
-  { name: "Honey Onyx", category: "onyx", subfamily: "onyx-amber", colours: ["Amber"] },
-];
-const onyxRows = onyxCases.map((product) => ({ product: product.name, ...fallbackCoverForProduct(product) }));
-const onyxByUrl = new Map();
-for (const row of onyxRows) {
-  if (!onyxByUrl.has(row.url)) onyxByUrl.set(row.url, []);
-  onyxByUrl.get(row.url).push(row.product);
-}
-for (const [url, names] of onyxByUrl) {
-  if (names.length > 1) problems.push(`Shared onyx fallback: ${names.join(", ")} all use ${imageKey(url)}.`);
-}
-
-// Static material pages and every referenced file.
-const missing = new Set();
-for (const src of [
-  ...rows.map((row) => row.src),
-  ...onyxRows.map((row) => row.url),
-  ...materials.flatMap((material) => [material.image, material.applicationImage?.src].filter(Boolean)),
-]) {
-  if (!src.startsWith("/images/")) continue;
-  if (!fs.existsSync(path.join(root, "public", src))) missing.add(src);
-}
-for (const src of missing) problems.push(`Missing file: ${src}`);
-
-console.log(`Imported-marble varieties: ${rows.length}`);
-console.log(`Distinct images used: ${byImage.size}`);
-console.log("\nVariety → image");
-for (const row of rows) {
-  console.log(`  ${row.mismatch ? "!" : " "} ${row.name.padEnd(22)} ${row.assigned ?? "?"}  ${row.src.split("/").pop()}`);
-}
-console.log("\nOnyx product fallbacks");
-for (const row of onyxRows) console.log(`   ${row.product.padEnd(32)} ${row.url.split("/").pop()}  (${row.alt})`);
-
-const duplicateGroups = [...byImage.entries()].filter(([, names]) => names.length > 1);
-const mismatches = rows.filter((row) => row.mismatch);
-console.log(`\nDuplicate image groups: ${duplicateGroups.length}`);
-console.log(`Colour mismatches: ${mismatches.length}`);
-console.log(`Missing files: ${missing.size}`);
-if (problems.length) {
-  console.log("\nProblems");
-  for (const problem of problems) console.log(`  - ${problem}`);
-}
+console.log(`Imported marble: ${importedMarbleVarieties.length - pending.length} documented photos, ${pending.length} pending approved photos.`);
+console.log(`All distinct documented references: ${seen.size}; ${Object.values(stoneReferencePhotos).filter(p => Math.max(p.width,p.height) >= 3840).length} with long edge >= 3840px.`);
+console.log("Pending:", pending.map(item => item.name).join(", "));
+console.log(`Audit issues: ${issues}`);
+process.exitCode = issues ? 1 : 0;

@@ -99,7 +99,7 @@ export function ImportedMarbleCatalogue({ products, lockedOrigin, initialFilters
         {filteredProducts.map((item) => <article className="marble-card" key={item.slug}>
           <Link href={`/marble/variety/${item.slug}/`} className="marble-card__media">
             <Image src={item.image.src} alt={item.image.alt} fill sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" />
-            {item.image.attribution.startsWith("Wikimedia") ? <span className="image-label">Reference photo</span> : <span className="image-label">Illustrative</span>}
+            {!item.image.pending && <span className="image-label">Reference photo</span>}
           </Link>
           <div className="marble-card__body">
             <div className="marble-card__meta"><span>{item.origin.country ?? "Origin to confirm"}</span><span>{familyLabel(item)}</span></div>

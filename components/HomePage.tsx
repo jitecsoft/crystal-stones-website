@@ -15,8 +15,8 @@ const stoneFamilies = [
     number: "01",
     name: "Imported marble",
     blurb: "Named varieties and origin references, selected for the project.",
-    image: "/images/catalogue/imported-marble/marble-family-collection.webp",
-    alt: "Illustrative arrangement of marble samples in white, beige, brown, pink and black",
+    image: "/images/catalogue/stone-reference/statuario.webp",
+    alt: "Statuario Venato marble sample; reference photograph, not current Crystal Stones stock",
     className: "family-card--marble",
   },
   {
@@ -24,8 +24,8 @@ const stoneFamilies = [
     number: "02",
     name: "Granite",
     blurb: "Hard-wearing surfaces across colour and finish directions.",
-    image: "/images/catalogue/natural-stone-families/granite-family-collection.webp",
-    alt: "Illustrative arrangement of granite samples in silver, charcoal, black, beige and green",
+    image: "/images/catalogue/stone-reference/silver-grey-granite.webp",
+    alt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
     className: "",
   },
   {
@@ -33,8 +33,8 @@ const stoneFamilies = [
     number: "03",
     name: "Onyx",
     blurb: "Decorative, translucent stone for expressive interiors.",
-    image: "/images/catalogue/natural-stone-families/onyx.webp",
-    alt: "Illustrative warm orange onyx surface",
+    image: "/images/catalogue/stone-reference/amber-onyx.webp",
+    alt: "Banded warm-toned Pakistani onyx specimen; reference photograph, not current Crystal Stones stock",
     className: "",
   },
   {
@@ -42,13 +42,13 @@ const stoneFamilies = [
     number: "04",
     name: "Travertine",
     blurb: "Warm, layered texture for floors, walls and quiet detail.",
-    image: "/images/catalogue/natural-stone-families/travertine.webp",
-    alt: "Illustrative close-up of a warm beige travertine surface",
+    image: "/images/catalogue/stone-reference/warm-travertine.webp",
+    alt: "Travertino Etrusco stone surface; reference photograph, not current Crystal Stones stock",
     className: "",
   },
 ];
 
-const featuredSlugs = ["statuario", "calacatta-gold", "bardiglio", "nero-marquina"];
+const featuredSlugs = ["statuario", "calacatta-gold", "bardiglio", "portoro"];
 const featuredVarieties = featuredSlugs
   .map((slug) => importedMarbleVarieties.find((item) => item.slug === slug))
   .filter((item): item is ImportedMarbleVariety => Boolean(item));
@@ -188,7 +188,7 @@ export function HomePage() {
               <Link className="variety-card" href={`/marble/variety/${variety.slug}/`} key={variety.slug}>
                 <span className="variety-card__media">
                   <Image src={variety.image.src} alt={variety.image.alt} fill sizes="(max-width: 760px) 82vw, (max-width: 1100px) 40vw, 24vw" />
-                  <span className="variety-card__label">Illustrative</span>
+                  <span className="variety-card__label">Reference photo</span>
                 </span>
                 <span className="variety-card__meta">{variety.origin.country ?? "Origin to confirm"} <i>·</i> {variety.familyVerified ? variety.stoneFamily : "Family to confirm"}</span>
                 <span className="variety-card__name">{variety.name}</span>

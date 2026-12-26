@@ -14,9 +14,9 @@ const config: FamilyLandingConfig = {
   eyebrow: "Natural stone · Material family",
   title: <>Granite, shaped by <em>purpose.</em></>,
   intro: "A hard-wearing natural stone with a broad colour and finish range, used across kitchens, floors, stairs and exterior architecture. The right granite depends on the application, the finish and the slab actually available.",
-  heroImage: "/images/catalogue/natural-stone-families/granite-family-collection.webp",
-  heroAlt: "Illustrative arrangement of granite samples in silver, charcoal, black, beige and green",
-  heroCaption: "Illustrative granite references · Not a representation of current stock",
+  heroImage: "/images/catalogue/stone-reference/silver-grey-granite.webp",
+  heroAlt: "Azul Platino granite sample; reference photograph, not current Crystal Stones stock",
+  heroCaption: "Azul Platino granite sample · Reference photograph; not current stock",
   facts: [
     { label: "Formats", value: "Slabs, cut-to-size, tiles" },
     { label: "Finishes", value: "Polished, honed, flamed, leathered" },
